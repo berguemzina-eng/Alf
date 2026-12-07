@@ -1,0 +1,320 @@
+package com.ninas.alifba
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.speech.tts.Voice
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.util.Locale
+
+sealed interface Screen {
+    data object Home : Screen
+    data object Letters : Screen
+    data class Trace(val i: Int) : Screen
+    data object Numbers : Screen
+    data object Words : Screen
+    data class WordCat(val c: Int) : Screen
+    data object Games : Screen
+    data object ColorGame : Screen
+    data object NumberGame : Screen
+    data object LetterQuiz : Screen
+    data object WordQuiz : Screen
+    data object Draw : Screen
+    data object Settings : Screen
+    data class Cards(val deck: Int) : Screen
+    data class Card(val deck: Int, val i: Int) : Screen
+    data object Quran : Screen
+    data class Surah(val i: Int) : Screen
+    data class Memorize(val i: Int) : Screen
+}
+
+class MainActivity : ComponentActivity() {
+    private var tts: TextToSpeech? = null
+    private var ready = false
+    private var pending: String? = null
+    private var arVoices: List<Voice> = emptyList()
+    private lateinit var prefs: SharedPreferences
+    private lateinit var player: AyahPlayer
+
+    private fun saveSettings() {
+        prefs.edit()
+            .putBoolean("girl", Cfg.girl)
+            .putFloat("pitch", Cfg.pitch)
+            .putFloat("rate", Cfg.rate)
+            .putString("reciter", Cfg.reciter)
+            .putBoolean("useRec", Cfg.useRecitation)
+            .putString("voice", Cfg.voiceName)
+            .apply()
+    }
+
+    // يختار الصوت المحفوظ، وإلا صوتًا مغربيًا (ar-MA) إن وُجد، ثم أقرب الأصوات المغاربية، ثم أفضل صوت عربي.
+    private fun pickArabicVoice(): Int {
+        val engine = tts ?: return TextToSpeech.ERROR
+        try {
+            val order = listOf("MA", "DZ", "TN", "LY", "MR", "EG", "SA", "AE", "JO", "")
+            val list = engine.voices
+                ?.filter { it.locale.language == "ar" && it.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true }
+                ?.sortedWith(
+                    compareBy<Voice> {
+                        val i = order.indexOf(it.locale.country)
+                        if (i < 0) order.size else i
+                    }.thenByDescending { it.quality }
+                ) ?: emptyList()
+            arVoices = list
+            val chosen = list.firstOrNull { it.name == Cfg.voiceName } ?: list.firstOrNull()
+            if (chosen != null) {
+                val r = engine.setVoice(chosen)
+                if (r == TextToSpeech.SUCCESS) return r
+            }
+        } catch (e: Exception) { /* نكمل بالطريقة العادية */ }
+        for (loc in listOf(Locale("ar", "MA"), Locale("ar", "DZ"), Locale("ar", "SA"), Locale("ar"))) {
+            val r = engine.setLanguage(loc)
+            if (r >= 0) return r
+        }
+        return TextToSpeech.ERROR
+    }
+
+    // نطق مباشر بصوت الهاتف
+    private fun ttsRaw(t: String) {
+        if (!ready) { pending = t; return }
+        tts?.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u")
+    }
+
+    private fun speak(t: String) {
+        player.stop()
+        ttsRaw(t)
+    }
+
+    private fun playClips(clips: List<Clip>) {
+        if (!Cfg.useRecitation) {
+            player.stop()
+            ttsRaw(clips.joinToString("... ") { it.text })
+            return
+        }
+        tts?.stop()
+        player.play(clips, Cfg.reciter)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        prefs = getSharedPreferences("alifba", Context.MODE_PRIVATE)
+        Cfg.girl = prefs.getBoolean("girl", true)
+        Cfg.pitch = prefs.getFloat("pitch", 1.1f)
+        Cfg.rate = prefs.getFloat("rate", 0.8f)
+        Cfg.reciter = prefs.getString("reciter", Cfg.reciter) ?: Cfg.reciter
+        Cfg.useRecitation = prefs.getBoolean("useRec", true)
+        Cfg.voiceName = prefs.getString("voice", "") ?: ""
+
+        player = AyahPlayer(this) { t -> ttsRaw(t) }
+
+        Audio.playAyah = { si, ai, text -> playClips(listOf(Clip(SURAH_NOS[si], ai + 1, text))) }
+        Audio.playSurah = { si ->
+            playClips(SURAHS[si].ayahs.mapIndexed { ai, t -> Clip(SURAH_NOS[si], ai + 1, t) })
+        }
+        Audio.downloadSurah = { si, cb ->
+            val clips = SURAHS[si].ayahs.mapIndexed { ai, t -> Clip(SURAH_NOS[si], ai + 1, t) }
+            val rec = Cfg.reciter
+            Thread {
+                var ok = true
+                for (c in clips) {
+                    if (!player.download(c, rec)) ok = false
+                }
+                runOnUiThread { cb(ok) }
+            }.start()
+        }
+        Audio.stop = {
+            player.stop()
+            tts?.stop()
+        }
+        Audio.voiceNames = { arVoices.map { it.name } }
+        Audio.chooseVoice = { i ->
+            val v = arVoices.getOrNull(i)
+            if (v != null) {
+                tts?.setVoice(v)
+                Cfg.voiceName = v.name
+                saveSettings()
+            }
+        }
+        Audio.applyTts = {
+            tts?.setPitch(Cfg.pitch)
+            tts?.setSpeechRate(Cfg.rate)
+        }
+        Audio.save = { saveSettings() }
+
+        tts = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                val r = pickArabicVoice()
+                if (r < 0) {
+                    runOnUiThread {
+                        Toast.makeText(this, "ثبّت صوت اللغة العربية من إعدادات الهاتف: تحويل النص إلى كلام", Toast.LENGTH_LONG).show()
+                    }
+                }
+                tts?.setSpeechRate(Cfg.rate)
+                tts?.setPitch(Cfg.pitch)
+                ready = true
+                pending?.let { tts?.speak(it, TextToSpeech.QUEUE_FLUSH, null, "u"); pending = null }
+            }
+        }
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                MaterialTheme {
+                    App({ t -> speak(t) }, prefs)
+                }
+            }
+        }
+    }
+
+    override fun onStop() {
+        player.stop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        player.stop()
+        tts?.shutdown()
+        super.onDestroy()
+    }
+}
+
+@Composable
+fun App(say: (String) -> Unit, prefs: SharedPreferences) {
+    var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+    var stars by remember { mutableIntStateOf(prefs.getInt("stars", 0)) }
+    val win: () -> Unit = {
+        stars += 1
+        prefs.edit().putInt("stars", stars).apply()
+    }
+    val back: () -> Unit = {
+        Audio.stop()
+        screen = when (val s = screen) {
+            is Screen.Trace -> Screen.Letters
+            is Screen.WordCat -> Screen.Words
+            is Screen.Card -> Screen.Cards(s.deck)
+            is Screen.Surah -> Screen.Quran
+            is Screen.Memorize -> Screen.Surah(s.i)
+            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz -> Screen.Games
+            else -> Screen.Home
+        }
+    }
+    BackHandler(screen != Screen.Home) { back() }
+    val title = when (val s = screen) {
+        is Screen.Home -> "ألف باء"
+        is Screen.Letters -> "الحروف"
+        is Screen.Trace -> if (Cfg.girl) "ارسمي الحرف" else "ارسم الحرف"
+        is Screen.Numbers -> "الأرقام"
+        is Screen.Words -> "عالم الكلمات"
+        is Screen.WordCat -> WORDCATS[s.c].title
+        is Screen.Games -> "الألعاب"
+        is Screen.ColorGame -> "الألوان"
+        is Screen.NumberGame -> "الأرقام"
+        is Screen.LetterQuiz -> "الحروف"
+        is Screen.WordQuiz -> "الكلمات"
+        is Screen.Draw -> "الرسم الحر"
+        is Screen.Settings -> "الإعدادات"
+        is Screen.Cards -> DECKS[s.deck].title
+        is Screen.Card -> DECKS[s.deck].items[s.i].title
+        is Screen.Quran -> "القرآن الكريم"
+        is Screen.Surah -> "سُورَةُ ${SURAHS[s.i].name}"
+        is Screen.Memorize -> "حِفْظُ ${SURAHS[s.i].name}"
+    }
+    Column(Modifier.fillMaxSize().background(Ivory).padding(14.dp)) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            if (screen != Screen.Home) {
+                Box(Modifier.size(48.dp).clip(CircleShape).background(Teal).clickable { back() }, contentAlignment = Alignment.Center) {
+                    Text("➜", color = Color.White, fontSize = 24.sp)
+                }
+            } else Spacer(Modifier.size(48.dp))
+            Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Teal)
+            Text("⭐ $stars", Modifier.clip(RoundedCornerShape(20.dp)).background(Gold).padding(horizontal = 14.dp, vertical = 8.dp), fontSize = 18.sp, color = Plum)
+        }
+        when (val s = screen) {
+            is Screen.Home -> HomeScreen(say) { screen = it }
+            is Screen.Letters -> LettersScreen { screen = Screen.Trace(it) }
+            is Screen.Trace -> TraceScreen(s.i, say, win) { screen = Screen.Trace(it) }
+            is Screen.Numbers -> NumbersScreen(say)
+            is Screen.Words -> WordsScreen { screen = Screen.WordCat(it) }
+            is Screen.WordCat -> WordViewerScreen(s.c, say, win)
+            is Screen.Games -> GamesScreen { screen = it }
+            is Screen.ColorGame -> ColorGameScreen(say, win)
+            is Screen.NumberGame -> NumberGameScreen(say, win)
+            is Screen.LetterQuiz -> LetterQuizScreen(say, win)
+            is Screen.WordQuiz -> WordQuizScreen(say, win)
+            is Screen.Draw -> DrawScreen()
+            is Screen.Settings -> SettingsScreen(say)
+            is Screen.Cards -> CardsScreen(s.deck) { screen = Screen.Card(s.deck, it) }
+            is Screen.Card -> CardScreen(s.deck, s.i, say, win) { screen = Screen.Cards(s.deck) }
+            is Screen.Quran -> QuranScreen(prefs) { screen = Screen.Surah(it) }
+            is Screen.Surah -> SurahScreen(s.i, say, prefs) { screen = Screen.Memorize(s.i) }
+            is Screen.Memorize -> MemorizeScreen(s.i, say, prefs, win)
+        }
+    }
+}
+
+private var greeted = false
+
+class HomeTile(val emoji: String, val label: String, val color: Color, val to: Screen)
+
+@Composable
+fun HomeScreen(say: (String) -> Unit, go: (Screen) -> Unit) {
+    val tiles = listOf(
+        HomeTile("📖", "القُرْآنُ الكَرِيم", Teal, Screen.Quran),
+        HomeTile("🔤", "الحُرُوف", Rose, Screen.Letters),
+        HomeTile("🔢", "الأَرْقَام", Orange, Screen.Numbers),
+        HomeTile("🐰", "عَالَمُ الكَلِمَات", Green, Screen.Words),
+        HomeTile("🎮", "الأَلْعَاب", Blue, Screen.Games),
+        HomeTile("🤲", "الأَدْعِيَة", Color(0xFF2E7D6B), Screen.Cards(1)),
+        HomeTile("🌟", "أَسْمَاءُ اللَّه", DarkGold, Screen.Cards(2)),
+        HomeTile("🕌", "دِينِي الجَمِيل", Plum, Screen.Cards(0)),
+        HomeTile("✏️", "الرَّسْم", Brown, Screen.Draw),
+        HomeTile("⚙️", "الإِعْدَادَات", Slate, Screen.Settings)
+    )
+    LaunchedEffect(Unit) {
+        if (!greeted) { greeted = true; say("السَّلَامُ عَلَيْكُمْ. بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ") }
+    }
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                .background(Brush.horizontalGradient(listOf(Teal, Color(0xFF2B8C8F))))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text("السَّلَامُ عَلَيْكُم 🌙", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("بِسْمِ اللَّهِ نَبْدَأ", fontSize = 16.sp, color = Color(0xFFFFE9B0))
+            }
+            Pill(if (Cfg.girl) "👧 بِنْت" else "👦 وَلَد", Plum) { setGender(!Cfg.girl) }
+        }
+        LazyVerticalGrid(GridCells.Fixed(2), Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            itemsIndexed(tiles, span = { idx, _ -> GridItemSpan(if (idx == 0) 2 else 1) }) { idx, t ->
+                val m = if (idx == 0) Modifier.fillMaxWidth().height(130.dp) else Modifier.aspectRatio(1.05f)
+                Tile(t.emoji, t.label, t.color, m) { say(t.label); go(t.to) }
+            }
+        }
+    }
+}
