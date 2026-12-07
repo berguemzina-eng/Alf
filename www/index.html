@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ألف باء</title>
+<style>
+:root{--teal:#0F5C63;--gold:#F4B63F;--rose:#E86A92;--ivory:#FFF8EC;--plum:#4A2C5A;--mint:#7CC6A4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overscroll-behavior:none;overflow-x:hidden;background:var(--ivory);color:var(--plum);font-family:"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 14px env(safe-area-inset-bottom,0)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-size:22px;font-weight:700}
+header button{width:48px;height:48px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:24px}
+#st{background:var(--gold);padding:8px 14px;border-radius:20px;font-size:18px}
+h1{margin:6px 0 14px;font-size:30px;color:var(--teal);text-align:center}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;align-content:start}
+.tile{border:0;border-radius:32px 32px 32px 8px;padding:22px 8px;color:#fff;font-size:24px;font-weight:700;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:8px}
+.tile b{font-size:56px;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-bottom:16px}
+.grid button{aspect-ratio:1;border:0;border-radius:20px;background:#fff;font-size:38px;font-weight:700;font-family:inherit;color:var(--teal);box-shadow:0 3px 0 #e3d6c3}
+.stage{position:relative;width:min(88vw,52vh);aspect-ratio:1;margin:0 auto;background:#fff;border-radius:32px;border:4px solid var(--gold);overflow:hidden}
+.guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(62vw,36vh);color:#eadfee;line-height:1}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.word{text-align:center;font-size:28px;margin:12px 0;min-height:40px}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:6px 0 16px}
+.bar button{border:0;border-radius:24px;padding:12px 18px;font-size:20px;font-weight:700;font-family:inherit;color:#fff;background:var(--teal)}
+.bar .ok{background:var(--rose)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.opts button{aspect-ratio:1;border-radius:50%;border:6px solid #fff;box-shadow:0 4px 0 #e3d6c3}
+.big{font-size:64px;text-align:center;margin:18px 0 6px}
+.card{background:#fff;border-radius:28px;padding:18px;margin:8px 0;text-align:center;border:3px solid var(--mint)}
+.card .t{font-size:26px;font-weight:700;color:var(--teal)}
+.card .d{font-size:21px;margin-top:6px}
+.list button{width:100%;display:flex;align-items:center;gap:14px;border:0;background:#fff;border-radius:22px;padding:12px 16px;margin:7px 0;font-size:22px;font-weight:700;font-family:inherit;color:var(--plum);box-shadow:0 3px 0 #e3d6c3;text-align:right}
+.list b{font-size:40px}
+.pal{display:flex;gap:8px;justify-content:center;padding:10px 0;flex-wrap:wrap}
+.pal i{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 0 #cdbfa8}
+.pop{animation:pop .5s}@keyframes pop{50%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+</style></head>
+<body><div id="app">
+<header><button id="bk" onclick="go('home')" aria-label="رجوع">➜</button><span id="ti">ألف باء</span><span id="st"></span></header>
+<main id="m" style="flex:1"></main></div>
+<script>
+const $=s=>document.querySelector(s);
+const LET=[['ا','أسد','🦁'],['ب','بطة','🦆'],['ت','تفاحة','🍎'],['ث','ثعلب','🦊'],['ج','جمل','🐪'],['ح','حصان','🐴'],['خ','خروف','🐑'],['د','دجاجة','🐔'],['ذ','ذرة','🌽'],['ر','ريشة','🪶'],['ز','زرافة','🦒'],['س','سمكة','🐟'],['ش','شمس','☀️'],['ص','صقر','🦅'],['ض','ضفدع','🐸'],['ط','طائرة','✈️'],['ظ','ظرف','✉️'],['ع','عنب','🍇'],['غ','غيمة','☁️'],['ف','فيل','🐘'],['ق','قمر','🌕'],['ك','كتاب','📖'],['ل','ليمون','🍋'],['م','موزة','🍌'],['ن','نجمة','⭐'],['ه','هلال','🌙'],['و','وردة','🌹'],['ي','يد','✋']];
+const COL=[['أحمر','#E53935'],['أزرق','#1E88E5'],['أخضر','#43A047'],['أصفر','#FDD835'],['برتقالي','#FB8C00'],['وردي','#EC407A'],['بنفسجي','#8E24AA'],['بني','#6D4C41'],['أسود','#212121'],['أبيض','#FFFFFF']];
+const ISL=[['☝️','الشهادتان','أشهد أن لا إله إلا الله وأن محمدًا رسول الله'],['🕌','الصلاة','نصلّي خمس مرات في اليوم'],['🤲','الزكاة','نعطي الفقراء من مالنا'],['🌙','الصوم','نصوم في شهر رمضان'],['🕋','الحج','نزور الكعبة في مكة المكرمة'],['🍽️','بسم الله','نقولها قبل الأكل'],['😋','الحمد لله','نقولها بعد الأكل وعندما نفرح'],['👋','السلام عليكم','نحيّي بها الناس'],['🤍','إن شاء الله','نقولها عندما نخطّط لشيء']];
+let stars=0;try{stars=+localStorage.stars||0}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function star(){stars++;try{localStorage.stars=stars}catch(e){}$('#st').textContent='⭐ '+stars;$('#st').classList.remove('pop');void $('#st').offsetWidth;$('#st').classList.add('pop')}
+function pad(cv,getCol){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;const x=cv.getContext('2d');x.scale(d,d);x.lineCap=x.lineJoin='round';let on=false,px,py;
+const p=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+cv.onpointerdown=e=>{on=true;[px,py]=p(e);cv.setPointerCapture(e.pointerId);x.fillStyle=getCol();x.beginPath();x.arc(px,py,r.width/28,0,7);x.fill()};
+cv.onpointermove=e=>{if(!on)return;const[a,b]=p(e);x.strokeStyle=getCol();x.lineWidth=r.width/14;x.beginPath();x.moveTo(px,py);x.lineTo(a,b);x.stroke();px=a;py=b};
+cv.onpointerup=cv.onpointercancel=()=>on=false;
+return()=>x.clearRect(0,0,r.width,r.height)}
+function go(s,a){const m=$('#m');$('#bk').style.visibility=s=='home'?'hidden':'visible';
+const T={home:'ألف باء',letters:'الحروف',trace:'ارسمي الحرف',colors:'الألوان',islam:'ديني الجميل',draw:'الرسم الحر'};$('#ti').textContent=T[s];
+if(s=='home'){m.innerHTML=`<div class="menu">${[['letters','🔤','الحروف','var(--rose)'],['colors','🎨','الألوان','var(--teal)'],['islam','🕌','ديني الجميل','var(--plum)'],['draw','✏️','الرسم الحر','#E08A2E']].map(t=>`<button class="tile" style="background:${t[3]}" onclick="go('${t[0]}');say('${t[2]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}</div>`}
+if(s=='letters'){m.innerHTML=`<div class="grid">${LET.map((l,i)=>`<button onclick="go('trace',${i})">${l[0]}</button>`).join('')}</div>`}
+if(s=='trace'){const i=a,l=LET[i];m.innerHTML=`<div class="stage"><div class="guide">${l[0]}</div><canvas id="cv"></canvas></div><div class="word">${l[2]} ${l[0]} من ${l[1]}</div><div class="bar"><button onclick="say('${l[0]}... ${l[1]}')">🔊 اسمعي</button><button id="cl">🗑️ مسح</button><button class="ok" onclick="star();say('أحسنتِ');go('trace',${(i+1)%28})">✅ أحسنتِ</button></div><div class="bar"><button onclick="go('trace',${(i+27)%28})">السابق</button><button onclick="go('trace',${(i+1)%28})">التالي</button></div>`;
+const c=pad($('#cv'),()=>'#E86A92');$('#cl').onclick=c;say(l[0]+'... '+l[1])}
+if(s=='colors'){const t=COL[Math.random()*COL.length|0];let o=[t];while(o.length<4){const c=COL[Math.random()*COL.length|0];if(!o.includes(c))o.push(c)}o.sort(()=>Math.random()-.5);
+m.innerHTML=`<div class="big">أين اللون ${t[0]}؟</div><div class="bar"><button onclick="say('أين اللون ${t[0]}')">🔊 اسمعي</button></div><div class="opts">${o.map((c,j)=>`<button style="background:${c[1]}" onclick="${c==t?`star();say('أحسنتِ');go('colors')`:`this.style.opacity=.25;say('حاولي مرة أخرى')`}"></button>`).join('')}</div>`;say('أين اللون '+t[0])}
+if(s=='islam'){m.innerHTML=`<div class="list">${ISL.map((c,i)=>`<button onclick="go('card',${i})"><b>${c[0]}</b>${c[1]}</button>`).join('')}</div>`}
+if(s=='card'){const c=ISL[a];$('#bk').onclick=()=>go('islam');$('#ti').textContent=c[1];m.innerHTML=`<div class="big" style="font-size:110px">${c[0]}</div><div class="card"><div class="t">${c[1]}</div><div class="d">${c[2]}</div></div><div class="bar"><button onclick="say('${c[1]}... ${c[2]}')">🔊 اسمعي</button><button class="ok" onclick="star();go('islam')">⭐ فهمت</button></div>`;say(c[1]+'... '+c[2]);return}
+if(s=='draw'){m.innerHTML=`<div class="stage"><canvas id="cv"></canvas></div><div class="pal">${COL.map((c,i)=>`<i style="background:${c[1]}" onclick="window.pc='${c[1]}'"></i>`).join('')}</div><div class="bar"><button id="cl">🗑️ مسح</button></div>`;window.pc='#E86A92';const c=pad($('#cv'),()=>window.pc);$('#cl').onclick=c}
+if(s!='card')$('#bk').onclick=()=>go(s=='trace'?'letters':'home')}
+$('#st').textContent='⭐ '+stars;go('home');
+</script></body></html>
