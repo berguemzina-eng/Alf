@@ -1,0 +1,203 @@
+package com.ninas.alifba
+
+import android.content.SharedPreferences
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.security.MessageDigest
+
+private fun pinHash(p: String): String =
+    MessageDigest.getInstance("SHA-256").digest(("alifba:" + p).toByteArray(Charsets.UTF_8)).joinToString("") { b -> "%02x".format(b) }
+
+@Composable
+private fun PinKey(label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(74.dp).clip(RoundedCornerShape(37.dp)).background(Color.White)
+            .border(3.dp, Gold, RoundedCornerShape(37.dp)).clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Plum)
+    }
+}
+
+@Composable
+private fun PinPad(onDone: (String) -> Unit) {
+    var pin by remember { mutableStateOf("") }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            repeat(4) { k -> Text(if (k < pin.length) "●" else "○", fontSize = 34.sp, color = Teal) }
+        }
+        for (row in listOf("123", "456", "789")) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                for (c in row) {
+                    PinKey(c.toString()) {
+                        if (pin.length < 4) {
+                            pin += c
+                            if (pin.length == 4) onDone(pin)
+                        }
+                    }
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Spacer(Modifier.size(74.dp))
+            PinKey("0") {
+                if (pin.length < 4) {
+                    pin += "0"
+                    if (pin.length == 4) onDone(pin)
+                }
+            }
+            PinKey("⌫") { if (pin.isNotEmpty()) pin = pin.dropLast(1) }
+        }
+    }
+}
+
+@Composable
+private fun PinGate(prefs: SharedPreferences, onOk: () -> Unit) {
+    val has = prefs.contains("pin_h")
+    var first by remember { mutableStateOf<String?>(null) }
+    var msg by remember { mutableStateOf("") }
+    var reset by remember { mutableIntStateOf(0) }
+    val title = when {
+        has -> "أَدْخِلِ الرَّمْزَ السِّرِّيّ"
+        first == null -> "أَنْشِئْ رَمْزًا سِرِّيًّا مِنْ ٤ أَرْقَام"
+        else -> "أَعِدْ إِدْخَالَ الرَّمْزِ لِلتَّأْكِيد"
+    }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
+    ) {
+        Text("🔐", fontSize = 60.sp)
+        Text(title, fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
+        if (msg.isNotEmpty()) Text(msg, fontSize = 16.sp, color = Rose, textAlign = TextAlign.Center)
+        key(reset) {
+            PinPad { pin ->
+                if (has) {
+                    if (pinHash(pin) == prefs.getString("pin_h", "")) onOk() else { msg = "الرَّمْزُ غَيْرُ صَحِيح"; reset += 1 }
+                } else if (first == null) {
+                    first = pin
+                    msg = ""
+                    reset += 1
+                } else if (first == pin) {
+                    prefs.edit().putString("pin_h", pinHash(pin)).apply()
+                    onOk()
+                } else {
+                    first = null
+                    msg = "الرَّمْزَانِ غَيْرُ مُتَطَابِقَيْن، حَاوِلْ مِنَ البِدَايَة"
+                    reset += 1
+                }
+            }
+        }
+    }
+}
+
+private val DAY_NAMES = listOf("أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت")
+
+@Composable
+private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onChangePin: () -> Unit) {
+    val ctx = LocalContext.current
+    val today = Progress.today()
+    val days = (6 downTo 0).map { today - it }
+    val vals = days.map { prefs.getInt("dl_$it", 0) }
+    val maxV = maxOf(1, vals.maxOrNull() ?: 1)
+    val mem = Progress.memorizedList(prefs)
+    val due = Progress.due(prefs)
+    var remOn by remember { mutableStateOf(Reminder.enabled(ctx)) }
+    var remH by remember { mutableIntStateOf(Reminder.hour(ctx)) }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatBox("🔥", "${Progress.streak(prefs)}", "أَيَّامٌ مُتَتَالِيَة", Modifier.weight(1f))
+            StatBox("⭐", "$stars", "نُجُوم", Modifier.weight(1f))
+            StatBox("📖", "${mem.size}", "سُوَرٌ مَحْفُوظَة", Modifier.weight(1f))
+            StatBox("🔁", "${due.size}", "مُرَاجَعَاتُ اليَوْم", Modifier.weight(1f))
+        }
+        SettingCard("📊 نَشَاطُ آخِرِ ٧ أَيَّام (نُجُوم)") {
+            Row(Modifier.fillMaxWidth().height(130.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                for (k in days.indices) {
+                    Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                        Text("${vals[k]}", fontSize = 12.sp, color = Color.Gray)
+                        Box(
+                            Modifier.fillMaxWidth().height((8 + 70 * vals[k] / maxV).dp)
+                                .clip(RoundedCornerShape(8.dp)).background(if (days[k] == today) Orange else Teal)
+                        )
+                        Text(DAY_NAMES[(days[k] + 4) % 7], fontSize = 10.sp, color = Plum, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
+        SettingCard("📖 المَحْفُوظَات") {
+            if (mem.isEmpty()) {
+                Text("لَمْ يُتِمَّ حِفْظَ سُورَةٍ بَعْد", fontSize = 16.sp, color = Color.Gray)
+            } else {
+                Text(mem.joinToString("، ") { surahLabel(SURAHS[it]) }, fontSize = 16.sp, lineHeight = 26.sp, color = Plum)
+            }
+            if (due.isNotEmpty()) {
+                Text("🔁 تَحْتَاجُ مُرَاجَعَةً اليَوْم: " + due.joinToString("، ") { surahLabel(SURAHS[it]) }, fontSize = 15.sp, lineHeight = 24.sp, color = Orange)
+            }
+        }
+        SettingCard("✅ عَادَاتُ اليَوْم") {
+            Text("${Progress.habitsDone(prefs).size} مِنْ ${Progress.HABITS.size}", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Green)
+            ProgressBar(Progress.habitsDone(prefs).size.toFloat() / Progress.HABITS.size, Green)
+        }
+        SettingCard("🔔 التَّذْكِيرُ اليَوْمِيّ") {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Choice("🔔 مُفَعَّل", remOn) {
+                    Reminder.askNotif { ok ->
+                        if (ok) {
+                            Reminder.setEnabled(ctx, true)
+                            remOn = true
+                        } else {
+                            Toast.makeText(ctx, "فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+                Choice("🔕 مُعَطَّل", !remOn) {
+                    Reminder.setEnabled(ctx, false)
+                    remOn = false
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for ((h, label) in listOf(8 to "٨ صَبَاحًا", 16 to "٤ عَصْرًا", 18 to "٦ مَسَاءً", 20 to "٨ مَسَاءً")) {
+                    Choice(label, remH == h) {
+                        Reminder.setHour(ctx, h)
+                        remH = h
+                    }
+                }
+            }
+            Text("لَا يَظْهَرُ التَّذْكِيرُ إِنْ فَتَحَ الطِّفْلُ التَّطْبِيقَ فِي ذَلِكَ اليَوْم.", fontSize = 13.sp, color = Color.Gray)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            Pill("🔄 تَغْيِيرُ الرَّمْز", Slate) { onChangePin() }
+        }
+    }
+}
+
+@Composable
+fun ParentScreen(prefs: SharedPreferences, stars: Int) {
+    var unlocked by remember { mutableStateOf(false) }
+    if (!unlocked) {
+        PinGate(prefs) { unlocked = true }
+    } else {
+        ParentDashboard(prefs, stars) {
+            prefs.edit().remove("pin_h").apply()
+            unlocked = false
+        }
+    }
+}
