@@ -34,7 +34,12 @@ fun GamesScreen(go: (Screen) -> Unit) {
         GameTile("✍️", "اكْتُبِ الكَلِمَة", Brown, Screen.WriteWord),
         GameTile("🧩", "رَكِّبِ الكَلِمَة", Teal, Screen.WordBuilder),
         GameTile("👓", "اقْرَأْ وَاخْتَر", Orange, Screen.ReadPick),
-        GameTile("🃏", "لُعْبَةُ الذَّاكِرَة", Rose, Screen.MemoryMatch)
+        GameTile("🃏", "لُعْبَةُ الذَّاكِرَة", Rose, Screen.MemoryMatch),
+        GameTile("🖍️", "تَتَبَّعِ الكَلِمَة", Green, Screen.TraceWord),
+        GameTile("🔟", "تَتَبَّعِ الرَّقْم", Blue, Screen.TraceNum),
+        GameTile("✏️", "الحَرْفُ بِحَرَكَتِه", Brown, Screen.TraceHaraka),
+        GameTile("🔍", "الحَرْفُ النَّاقِص", Plum, Screen.MissingLetter),
+        GameTile("👂", "الإِمْلَاء", Teal, Screen.Dictation)
     )
     LazyVerticalGrid(GridCells.Fixed(2), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         itemsIndexed(tiles) { _, t ->

@@ -84,6 +84,12 @@ sealed interface Screen {
     data object MemoryMatch : Screen
     data object Harakat : Screen
     data object Stickers : Screen
+    data object TraceWord : Screen
+    data object TraceNum : Screen
+    data object TraceHaraka : Screen
+    data object MissingLetter : Screen
+    data object Dictation : Screen
+    data object FinalQuiz : Screen
     data class Cards(val deck: Int) : Screen
     data class Card(val deck: Int, val i: Int) : Screen
     data object Quran : Screen
@@ -371,7 +377,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.Surah -> Screen.Quran
             is Screen.Memorize -> Screen.Surah(s.i)
             is Screen.SurahQuiz -> Screen.Surah(s.i)
-            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz, is Screen.MathGame, is Screen.WriteWord, is Screen.WordBuilder, is Screen.ReadPick, is Screen.MemoryMatch -> Screen.Games
+            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz, is Screen.MathGame, is Screen.WriteWord, is Screen.WordBuilder, is Screen.ReadPick, is Screen.MemoryMatch, is Screen.TraceWord, is Screen.TraceNum, is Screen.TraceHaraka, is Screen.MissingLetter, is Screen.Dictation -> Screen.Games
             else -> Screen.Home
         }
     }
@@ -425,6 +431,12 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
         is Screen.MemoryMatch -> "لعبة الذاكرة"
         is Screen.Harakat -> "درس الحركات"
         is Screen.Stickers -> "ملصقاتي"
+        is Screen.TraceWord -> "تتبّع الكلمة"
+        is Screen.TraceNum -> "تتبّع الرقم"
+        is Screen.TraceHaraka -> "الحرف بحركته"
+        is Screen.MissingLetter -> "الحرف الناقص"
+        is Screen.Dictation -> "الإملاء"
+        is Screen.FinalQuiz -> "الاختبار الشامل"
         is Screen.Cards -> DECKS[s.deck].title
         is Screen.Card -> DECKS[s.deck].items[s.i].title
         is Screen.Quran -> "القرآن الكريم"
@@ -486,6 +498,12 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.MemoryMatch -> MemoryMatchScreen(say, win)
             is Screen.Harakat -> HarakatScreen(say, win)
             is Screen.Stickers -> StickersScreen(prefs)
+            is Screen.TraceWord -> TraceWordScreen(say, win)
+            is Screen.TraceNum -> TraceNumberScreen(say, win)
+            is Screen.TraceHaraka -> TraceHarakaScreen(say, win)
+            is Screen.MissingLetter -> MissingLetterScreen(say, win)
+            is Screen.Dictation -> DictationScreen(say, win)
+            is Screen.FinalQuiz -> FinalQuizScreen(prefs, say, win)
             is Screen.Cards -> CardsScreen(s.deck) { screen = Screen.Card(s.deck, it) }
             is Screen.Card -> CardScreen(s.deck, s.i, say, win) { screen = Screen.Cards(s.deck) }
             is Screen.Quran -> QuranScreen(prefs) { screen = Screen.Surah(it) }
@@ -524,6 +542,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
         HomeTile("🔡", "الحَرَكَات", Color(0xFF6C5CE7), Screen.Harakat),
         HomeTile("🎁", "المُلْصَقَات", Color(0xFFD35400), Screen.Stickers),
         HomeTile("🔁", "مُرَاجَعَةُ اليَوْم", Blue, Screen.Review),
+        HomeTile("🏁", "الاِخْتِبَارُ الشَّامِل", Color(0xFF8E44AD), Screen.FinalQuiz),
         HomeTile("✅", "عَادَاتِي", Green, Screen.Habits),
         HomeTile("🏅", "إِنْجَازَاتِي", Rose, Screen.Achievements),
         HomeTile("⚙️", "الإِعْدَادَات", Slate, Screen.Settings)
