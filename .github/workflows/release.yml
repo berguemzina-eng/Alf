@@ -24,9 +24,28 @@ jobs:
       - name: Generate human voice (edge-tts)
         continue-on-error: true
         timeout-minutes: 45
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           pip install --quiet edge-tts
           python tools/make_voice.py
+
+      # نسخة من بنك الأصوات لحفظها في المستودع (حتى لا تدفع ثمن توليدها مرة أخرى)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-bank
+          path: app/src/main/assets/voice/
+          include-hidden-files: true
+
+      # تسجيلات صوت الوالدين: كل ملفات zip في مجلد voice_rec تدخل التطبيق لكل الهواتف
+      - name: Unpack parent voice recordings
+        run: |
+          mkdir -p app/src/main/assets/voice/rec
+          for z in voice_rec/*.zip; do
+            [ -f "$z" ] || continue
+            unzip -o -q -j "$z" '*.m4a' -d app/src/main/assets/voice/rec || true
+          done
+          echo "تسجيلات مدمجة: $(ls app/src/main/assets/voice/rec | wc -l)"
 
       - name: Install Gradle 9.9.1
         run: |
