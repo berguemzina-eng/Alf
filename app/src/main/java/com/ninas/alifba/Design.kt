@@ -36,6 +36,10 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -138,6 +142,7 @@ fun Pill(text: String, color: Color = Teal, onClick: () -> Unit) {
     val shape = RoundedCornerShape(28.dp)
     Box(
         Modifier.bounceClick(onClick)
+            .semantics(mergeDescendants = true) { role = Role.Button }
             .shadow(8.dp, shape, ambientColor = color.copy(alpha = 0.30f), spotColor = color.copy(alpha = 0.50f))
             .clip(shape)
             .background(Brush.verticalGradient(listOf(color.copy(alpha = 0.90f), color)))
@@ -154,6 +159,7 @@ fun Tile(emoji: String, label: String, color: Color, modifier: Modifier, onClick
     val shape = RoundedCornerShape(32.dp)
     Box(
         modifier.bounceClick(onClick)
+            .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = label }
             .shadow(12.dp, shape, ambientColor = color.copy(alpha = 0.35f), spotColor = color.copy(alpha = 0.60f))
             .clip(shape)
             .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.68f))))
@@ -231,7 +237,9 @@ fun Mascot(emoji: String, onTap: () -> Unit) {
         label = "dy"
     )
     Box(
-        Modifier.size(56.dp).offset(y = dy.dp).bounceClick(onTap).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)),
+        Modifier.size(56.dp).offset(y = dy.dp).bounceClick(onTap)
+            .semantics { role = Role.Button; contentDescription = "الشخصية" }
+            .clip(CircleShape).background(Color.White.copy(alpha = 0.22f)),
         contentAlignment = Alignment.Center
     ) {
         Text(emoji, fontSize = 32.sp)
