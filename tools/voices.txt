@@ -11,3 +11,15 @@ m = ar-SA-HamedNeural
 rate = -8%
 # النبرة: +0Hz عادية ، +10Hz أرفع قليلًا
 pitch = +0Hz
+
+# ===== ElevenLabs (صوت قريب جدًا من الإنسان، مدفوع) =====
+# 1) أنشئ حسابًا في elevenlabs.io واشترك (Starter يكفي إذا استعملت صوتًا واحدًا للبنت والولد)
+# 2) اختر صوتًا عربيًا من Voice Library وانسخ Voice ID
+# 3) في GitHub: Settings ← Secrets and variables ← Actions ← New secret
+#    الاسم: ELEVENLABS_API_KEY   والقيمة: مفتاح API من حسابك
+# 4) غيّر engine إلى elevenlabs وضع رقم الصوت في eleven_f
+engine = edge
+eleven_f =
+# same = نفس صوت البنت للولد (نصف التكلفة) ، أو ضع Voice ID آخر
+eleven_m = same
+eleven_model = eleven_multilingual_v2
