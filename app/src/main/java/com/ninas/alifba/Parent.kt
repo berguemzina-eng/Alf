@@ -76,7 +76,7 @@ private fun PinPad(onDone: (String) -> Unit) {
 }
 
 @Composable
-private fun PinGate(prefs: SharedPreferences, onOk: () -> Unit) {
+fun PinGate(prefs: SharedPreferences, onOk: () -> Unit) {
     val has = prefs.contains("pin_h")
     var first by remember { mutableStateOf<String?>(null) }
     var msg by remember { mutableStateOf("") }

@@ -32,6 +32,14 @@ object Profiles {
         return true
     }
 
+    fun rename(ctx: Context, idx: Int, name: String) {
+        val n = names(ctx).toMutableList()
+        val clean = name.trim().replace("|", " ")
+        if (clean.isEmpty() || idx !in n.indices) return
+        n[idx] = clean
+        meta(ctx).edit().putString("names", n.joinToString("|")).apply()
+    }
+
     fun switchTo(ctx: Context, idx: Int) {
         meta(ctx).edit().putInt("active", idx).apply()
     }
