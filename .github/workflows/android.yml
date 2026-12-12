@@ -1,0 +1,46 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # الصوت البشري: يُولَّد تلقائيًا لكل نصوص التطبيق ويُحفظ في الذاكرة المؤقتة،
+      # فلا يُعاد توليد إلا الجمل الجديدة في المرات القادمة.
+      - name: Restore voice cache
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/assets/voice
+          key: voice-${{ hashFiles('app/src/main/java/**/*.kt', 'tools/make_voice.py', 'tools/voices.txt') }}
+          restore-keys: voice-
+
+      - name: Generate human voice (edge-tts)
+        continue-on-error: true
+        timeout-minutes: 45
+        run: |
+          pip install --quiet edge-tts
+          python tools/make_voice.py
+
+      - name: Install Gradle 9.9.1
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-9.9.1-bin.zip
+          unzip -q gradle-9.9.1-bin.zip -d "$HOME"
+          echo "$HOME/gradle-9.9.1/bin" >> "$GITHUB_PATH"
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alif-ba-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
