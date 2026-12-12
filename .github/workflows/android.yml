@@ -21,7 +21,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: app/src/main/assets/voice
-          key: voice-${{ hashFiles('app/src/main/java/**/*.kt', 'tools/make_voice.py') }}
+          key: voice-${{ hashFiles('app/src/main/java/**/*.kt', 'tools/make_voice.py', 'tools/voices.txt') }}
           restore-keys: voice-
 
       - name: Generate human voice (edge-tts)
