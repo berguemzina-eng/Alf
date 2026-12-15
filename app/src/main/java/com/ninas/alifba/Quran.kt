@@ -129,7 +129,7 @@ fun SurahScreen(i: Int, say: (String) -> Unit, prefs: SharedPreferences, memoriz
                 }
             }
         }
-        Text("💡 اسمع القراءة الصحيحة من والديك أو من قارئ ماهر؛ صوت الهاتف للمساعدة فقط.", Modifier.fillMaxWidth(), fontSize = 13.sp, color = Color.Gray, textAlign = TextAlign.Center)
+        Text("💡 اسمع القراءة الصحيحة من والديك أو من قارئ ماهر؛ صوت الهاتف للمساعدة فقط.", Modifier.fillMaxWidth(), fontSize = 14.sp, color = Color.Gray, textAlign = TextAlign.Center)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             Pill("▶ السورة") { Audio.playSurah(i) }
             Pill("⬇️ تحميل", Blue) {
