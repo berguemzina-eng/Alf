@@ -98,7 +98,7 @@ fun JourneyScreen(prefs: SharedPreferences, say: (String) -> Unit, open: (Int) -
                     ) {
                         Text(Tracks.emojis[k], fontSize = 30.sp)
                         Text(Tracks.titles[k], fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
-                        Text("${Tracks.done(prefs, k)}/${Tracks.size(k)}", fontSize = 13.sp, color = Color.White)
+                        Text("${Tracks.done(prefs, k)}/${Tracks.size(k)}", fontSize = 15.sp, color = Color.White)
                     }
                 }
             }
