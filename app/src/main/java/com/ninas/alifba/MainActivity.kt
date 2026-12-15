@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material3.LocalTextStyle
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -412,6 +413,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// شاشات ثيم «سَماء» الليلية (تصفّح ومكافآت؛ شاشات القراءة تبقى فاتحة)
+private fun isNightScreen(s: Screen): Boolean =
+    s is Screen.Home || s is Screen.Games || s is Screen.Achievements || s is Screen.Stickers
+
 @Composable
 fun App(say: (String) -> Unit, prefs: SharedPreferences) {
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
@@ -522,7 +527,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
         is Screen.TrackLesson -> Tracks.titles[s.k]
     }
     Box(Modifier.fillMaxSize()) {
-    if (screen == Screen.Home) NightBackground() else AuroraBackground()
+    if (isNightScreen(screen)) NightBackground() else AuroraBackground()
     Column(Modifier.align(Alignment.TopCenter).fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = if (showDock) 90.dp else 14.dp)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             if (screen != Screen.Home) {
@@ -536,7 +541,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
                     Text("➜", color = Color.White, fontSize = 24.sp)
                 }
             } else Spacer(Modifier.size(48.dp))
-            Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = if (screen == Screen.Home) Gold else Teal)
+            Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = if (isNightScreen(screen)) Gold else Teal)
             Text(
                 "⭐ $stars",
                 Modifier.scale(pulse.value).shadow(8.dp, RoundedCornerShape(20.dp), ambientColor = Gold.copy(alpha = 0.4f), spotColor = Gold.copy(alpha = 0.7f))
