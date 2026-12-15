@@ -86,7 +86,7 @@ fun ColorGameScreen(say: (String) -> Unit, win: () -> Unit) {
                 for (c in row) {
                     Box(
                         Modifier.weight(1f).aspectRatio(1f).alpha(if (c.name in wrong) 0.25f else 1f)
-                            .clip(CircleShape).background(c.color).border(6.dp, Color.White, CircleShape)
+                            .clip(CircleShape).background(c.color).border(6.dp, if (wrong.size >= 2 && c === target) Green else Color.White, CircleShape)
                             .clickable {
                                 if (c === target) {
                                     win(); say(praise()); round += 1
@@ -123,7 +123,7 @@ fun NumberGameScreen(say: (String) -> Unit, win: () -> Unit) {
             for (n in game.third) {
                 Box(
                     Modifier.weight(1f).aspectRatio(1f).alpha(if (n.n in wrong) 0.25f else 1f)
-                        .clip(RoundedCornerShape(24.dp)).background(Orange)
+                        .clip(RoundedCornerShape(24.dp)).background(Orange).border(if (wrong.size >= 2 && n === target) 7.dp else 0.dp, Green, RoundedCornerShape(24.dp))
                         .clickable {
                             if (n === target) {
                                 win(); say("${n.word}. ${praise()}"); round += 1
@@ -159,7 +159,7 @@ fun LetterQuizScreen(say: (String) -> Unit, win: () -> Unit) {
             for (l in game.second) {
                 Box(
                     Modifier.weight(1f).aspectRatio(1f).alpha(if (l.ch in wrong) 0.25f else 1f)
-                        .clip(RoundedCornerShape(24.dp)).background(Rose)
+                        .clip(RoundedCornerShape(24.dp)).background(Rose).border(if (wrong.size >= 2 && l === target) 7.dp else 0.dp, Green, RoundedCornerShape(24.dp))
                         .clickable {
                             if (l === target) {
                                 win(); say("${LETTER_NAMES[l.ch] ?: l.ch}. ${praise()}"); round += 1
@@ -207,7 +207,7 @@ fun MathGameScreen(say: (String) -> Unit, win: () -> Unit) {
             for (n in g.opts) {
                 Box(
                     Modifier.weight(1f).aspectRatio(1f).alpha(if (n in wrong) 0.25f else 1f)
-                        .clip(RoundedCornerShape(24.dp)).background(Blue)
+                        .clip(RoundedCornerShape(24.dp)).background(Blue).border(if (wrong.size >= 2 && n == g.ans) 7.dp else 0.dp, Green, RoundedCornerShape(24.dp))
                         .clickable {
                             if (n == g.ans) {
                                 win(); say("${NUMS[n - 1].word}. ${praise()}"); round += 1
