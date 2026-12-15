@@ -124,7 +124,7 @@ fun ReadPickScreen(say: (String) -> Unit, win: () -> Unit) {
     val target = game.first
     var wrong by remember(round) { mutableStateOf(setOf<String>()) }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
-        Text("اقْرَأِ الكَلِمَةَ ثُمَّ اخْتَرِ صُورَتَهَا", fontSize = 20.sp, color = Plum, textAlign = TextAlign.Center)
+        Text("اقْرَأِ الكَلِمَةَ ثُمَّ اخْتَرِ صُورَتَهَا", fontSize = 24.sp, color = Plum, textAlign = TextAlign.Center)
         Text(target.name, fontSize = 60.sp, fontWeight = FontWeight.Bold, color = Teal, textAlign = TextAlign.Center)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for (w in game.second) {
@@ -202,7 +202,7 @@ fun MemoryMatchScreen(say: (String) -> Unit, win: () -> Unit) {
         }
     }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("حَرَكَات: $moves  •  " + "⭐".repeat(Difficulty.level), fontSize = 16.sp, color = Color.Gray)
+        Text("حَرَكَات: $moves  •  " + "⭐".repeat(Difficulty.level), fontSize = 18.sp, color = Color.Gray)
         if (finished) {
             Text("🎉", fontSize = 70.sp)
             Pill("🔄 لُعْبَةٌ جَدِيدَة", Green) { round += 1 }
@@ -223,7 +223,7 @@ fun MemoryMatchScreen(say: (String) -> Unit, win: () -> Unit) {
                             contentAlignment = Alignment.Center
                         ) {
                             if (up) {
-                                Text(c.text, fontSize = if (c.isEmoji) 44.sp else 20.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
+                                Text(c.text, fontSize = if (c.isEmoji) 44.sp else 22.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
                             } else {
                                 Text("❓", fontSize = 34.sp)
                             }
