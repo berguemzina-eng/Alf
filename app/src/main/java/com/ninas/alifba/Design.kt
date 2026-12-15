@@ -277,6 +277,54 @@ fun LevelUpBanner(level: Int, title: String, onClose: () -> Unit) {
     }
 }
 
+// نجمة «+١» تنبثق في وسط الشاشة عند كل نجمة جديدة، ثم ترتفع وتتلاشى (لا تحجب اللمس)
+@Composable
+fun StarPop(trigger: Int) {
+    val a = remember { Animatable(1f) }
+    LaunchedEffect(trigger) {
+        if (trigger > 0) {
+            a.snapTo(0f)
+            a.animateTo(1f, tween(1000, easing = LinearEasing))
+        }
+    }
+    val p = a.value
+    if (p < 1f) {
+        val sc = when {
+            p < 0.2f -> p / 0.2f * 1.3f
+            p < 0.35f -> 1.3f - (p - 0.2f) / 0.15f * 0.3f
+            else -> 1f
+        }
+        val al = if (p > 0.65f) (1f - p) / 0.35f else 1f
+        val rise = if (p > 0.35f) (p - 0.35f) / 0.65f * 110f else 0f
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier.offset(y = (-rise).dp).scale(sc).alpha(al),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("⭐", fontSize = 84.sp)
+                Text("+1", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Gold)
+            }
+        }
+    }
+}
+
+// لافتة وسام جديد (الضغط يغلقها)
+@Composable
+fun BadgeBanner(emoji: String, title: String, onClose: () -> Unit) {
+    val sc = remember { Animatable(0.6f) }
+    LaunchedEffect(Unit) { sc.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 200f)) }
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onClose() } }, contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.scale(sc.value).glass(32.dp, Color(0xFFFFF0CC)).padding(horizontal = 36.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("وِسَامٌ جَدِيد!", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = DarkGold)
+            Text(emoji, fontSize = 80.sp)
+            Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
+        }
+    }
+}
+
 // شخصية مرافقة تتمايل بلطف، وتشجّع الطفل عند لمسها
 @Composable
 fun Mascot(emoji: String, onTap: () -> Unit) {
