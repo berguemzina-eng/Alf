@@ -377,7 +377,7 @@ fun ReviewScreen(prefs: SharedPreferences, open: (Int) -> Unit) {
                 Text("لَا مُرَاجَعَاتِ اليَوْم", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Teal)
                 Text(
                     if (next != null) "المُرَاجَعَةُ القَادِمَةُ بَعْدَ $next يَوْم" else "احْفَظْ سُورَةً لِتَظْهَرَ هُنَا",
-                    fontSize = 16.sp, color = Color.Gray, textAlign = TextAlign.Center
+                    fontSize = 17.sp, color = Muted, textAlign = TextAlign.Center
                 )
             }
         } else {
@@ -391,7 +391,7 @@ fun ReviewScreen(prefs: SharedPreferences, open: (Int) -> Unit) {
                     Text("🔁", fontSize = 28.sp)
                     Column(Modifier.weight(1f)) {
                         Text(surahLabel(s), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Plum)
-                        Text("${s.ayahs.size} آيَات", fontSize = 14.sp, color = Color.Gray)
+                        Text("${s.ayahs.size} آيَات", fontSize = 15.sp, color = Muted)
                     }
                     Text("📝 رَاجِعْ", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Green)
                 }
@@ -458,9 +458,9 @@ fun StickersScreen(prefs: SharedPreferences) {
                     owned = Progress.stickersOwned(prefs)
                 }
             } else if (Progress.chestOpenedToday(prefs)) {
-                Text("فَتَحْتَ صُنْدُوقَ اليَوْم، تَعَالَ غَدًا لِمُلْصَقٍ جَدِيد!", fontSize = 16.sp, color = Color.Gray, textAlign = TextAlign.Center)
+                Text("فَتَحْتَ صُنْدُوقَ اليَوْم، تَعَالَ غَدًا لِمُلْصَقٍ جَدِيد!", fontSize = 17.sp, color = Muted, textAlign = TextAlign.Center)
             } else {
-                Text("أَكْمِلْ هَدَفَ اليَوْم ($wins/${Progress.DAILY_GOAL}) لِيُفْتَحَ الصُّنْدُوق", fontSize = 16.sp, color = Color.Gray, textAlign = TextAlign.Center)
+                Text("أَكْمِلْ هَدَفَ اليَوْم ($wins/${Progress.DAILY_GOAL}) لِيُفْتَحَ الصُّنْدُوق", fontSize = 17.sp, color = Muted, textAlign = TextAlign.Center)
                 ProgressBar(wins.toFloat() / Progress.DAILY_GOAL, Green)
             }
         }
