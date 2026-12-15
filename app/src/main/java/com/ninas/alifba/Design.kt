@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -193,8 +194,18 @@ fun Pill(text: String, color: Color = Teal, onClick: () -> Unit) {
 }
 
 @Composable
-fun Tile(emoji: String, label: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
+fun Tile(
+    emoji: String,
+    label: String,
+    color: Color,
+    modifier: Modifier,
+    chip: Dp = 46.dp,
+    emojiSize: TextUnit = 27.sp,
+    labelSize: TextUnit = 14.sp,
+    radius: Dp = 22.dp,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(radius)
     Box(
         modifier.bounceClick(onClick)
             .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = label }
@@ -204,12 +215,12 @@ fun Tile(emoji: String, label: String, color: Color, modifier: Modifier, onClick
     ) {
         IslamicPattern(Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent))))
-        Column(Modifier.align(Alignment.Center).padding(horizontal = 6.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(Modifier.align(Alignment.Center).padding(horizontal = 5.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Box(contentAlignment = Alignment.Center) {
-                Box(Modifier.size(46.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)))
-                Text(emoji, fontSize = 27.sp)
+                Box(Modifier.size(chip).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)))
+                Text(emoji, fontSize = emojiSize)
             }
-            Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 17.sp)
+            Text(label, color = Color.White, fontSize = labelSize, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = labelSize * 1.2f)
         }
     }
 }
