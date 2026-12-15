@@ -377,6 +377,7 @@ class MainActivity : ComponentActivity() {
         }
         val appFont: FontFamily? = loadedFont
         UiPrefs.bigText = prefs.getBoolean("bigtext", false)
+        UiPrefs.reduceMotion = prefs.getBoolean("reducemotion", false)
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme {
