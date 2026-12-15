@@ -130,7 +130,8 @@ fun ReadPickScreen(say: (String) -> Unit, win: () -> Unit) {
             for (w in game.second) {
                 Box(
                     Modifier.weight(1f).aspectRatio(1f).alpha(if (w.emoji in wrong) 0.25f else 1f)
-                        .clip(RoundedCornerShape(24.dp)).background(Color.White).border(3.dp, Gold, RoundedCornerShape(24.dp))
+                        .clip(RoundedCornerShape(24.dp)).background(Color.White)
+                        .border(if (wrong.size >= 2 && w.emoji == target.emoji) 7.dp else 3.dp, if (wrong.size >= 2 && w.emoji == target.emoji) Green else Gold, RoundedCornerShape(24.dp))
                         .clickable {
                             if (w.emoji == target.emoji) {
                                 Difficulty.right()
