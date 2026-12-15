@@ -50,7 +50,7 @@ fun QuranScreen(prefs: SharedPreferences, open: (Int) -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     val ids = if (tab == 0) KID_IDS else ALL_IDS
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(BASMALA, Modifier.fillMaxWidth(), fontSize = 26.sp, color = Teal, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+        Text(BASMALA, Modifier.fillMaxWidth(), fontSize = 26.sp, color = Gold, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
             Choice("⭐ سور الأطفال", tab == 0) { tab = 0 }
             Choice("📖 المصحف كاملاً", tab == 1) { tab = 1 }
