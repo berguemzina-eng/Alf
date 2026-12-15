@@ -40,8 +40,11 @@ fun sceneOf(art: String): SceneKind = when (art) {
 
 @Composable
 fun SceneBackdrop(kind: SceneKind, modifier: Modifier) {
-    val t = rememberInfiniteTransition(label = "scene")
-    val phase by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4000, easing = LinearEasing), RepeatMode.Restart), label = "phase")
+    val phase = if (UiPrefs.reduceMotion) 0.3f else {
+        val t = rememberInfiniteTransition(label = "scene")
+        val v by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4000, easing = LinearEasing), RepeatMode.Restart), label = "phase")
+        v
+    }
     Canvas(modifier) {
         val w = size.width
         val h = size.height
