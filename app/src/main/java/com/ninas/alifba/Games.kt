@@ -40,9 +40,12 @@ fun GamesScreen(go: (Screen) -> Unit) {
         GameTile("🔍", "الحَرْفُ النَّاقِص", Plum, Screen.MissingLetter),
         GameTile("👂", "الإِمْلَاء", Teal, Screen.Dictation)
     )
-    LazyVerticalGrid(GridCells.Fixed(2), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyVerticalGrid(GridCells.Fixed(3), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         itemsIndexed(tiles) { _, t ->
-            Tile(t.emoji, t.label, t.color, Modifier.aspectRatio(1.05f)) { go(t.to) }
+            Tile(
+                t.emoji, t.label, t.color, Modifier.aspectRatio(1f),
+                chip = 46.dp, emojiSize = 26.sp, labelSize = 14.sp, radius = 20.dp
+            ) { go(t.to) }
         }
     }
 }
