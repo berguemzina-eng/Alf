@@ -145,7 +145,7 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
                 Text("لا توجد حروف صعبة حتى الآن 👍", fontSize = 15.sp, color = Color.Gray)
             } else {
                 Text("حروف تحتاج مراجعة: " + weakList.joinToString("  ") { LETTERS[it].ch }, fontSize = 18.sp, color = Rose, fontWeight = FontWeight.Bold)
-                Text("زر «مراجعة الحروف» في رحلتي يسأل عنها أولًا.", fontSize = 13.sp, color = Color.Gray)
+                Text("زر «مراجعة الحروف» في رحلتي يسأل عنها أولًا.", fontSize = 14.sp, color = Color.Gray)
             }
         }
         SettingCard("🎙️ صوت حقيقي") {
@@ -156,12 +156,12 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
             Row(Modifier.fillMaxWidth().height(130.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                 for (k in days.indices) {
                     Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-                        Text("${vals[k]}", fontSize = 12.sp, color = Color.Gray)
+                        Text("${vals[k]}", fontSize = 14.sp, color = Color.Gray)
                         Box(
                             Modifier.fillMaxWidth().height((8 + 70 * vals[k] / maxV).dp)
                                 .clip(RoundedCornerShape(8.dp)).background(if (days[k] == today) Orange else Teal)
                         )
-                        Text(DAY_NAMES[(days[k] + 4) % 7], fontSize = 10.sp, color = Plum, textAlign = TextAlign.Center)
+                        Text(DAY_NAMES[(days[k] + 4) % 7], fontSize = 13.sp, color = Plum, textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -205,7 +205,7 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
                     }
                 }
             }
-            Text("لَا يَظْهَرُ التَّذْكِيرُ إِنْ فَتَحَ الطِّفْلُ التَّطْبِيقَ فِي ذَلِكَ اليَوْم.", fontSize = 13.sp, color = Color.Gray)
+            Text("لَا يَظْهَرُ التَّذْكِيرُ إِنْ فَتَحَ الطِّفْلُ التَّطْبِيقَ فِي ذَلِكَ اليَوْم.", fontSize = 14.sp, color = Color.Gray)
         }
         var lim by remember { mutableIntStateOf(ScreenTime.limitMin(ctx)) }
         SettingCard("⏱️ وَقْتُ اللَّعِبِ اليَوْمِيّ") {
@@ -220,7 +220,7 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
                 }
             }
             Text("اسْتَخْدَمَ التَّطْبِيقَ اليَوْمَ: ${ScreenTime.usedSec(prefs) / 60} دَقِيقَة", fontSize = 14.sp, color = Plum)
-            Text("عِنْدَ انْتِهَاءِ الوَقْتِ تَظْهَرُ شَاشَةُ رَاحَةٍ، وَيُمْكِنُ لِلْوَالِدَيْنِ زِيَادَةُ ١٥ دَقِيقَةً بِالرَّمْزِ السِّرِّيّ.", fontSize = 13.sp, color = Color.Gray)
+            Text("عِنْدَ انْتِهَاءِ الوَقْتِ تَظْهَرُ شَاشَةُ رَاحَةٍ، وَيُمْكِنُ لِلْوَالِدَيْنِ زِيَادَةُ ١٥ دَقِيقَةً بِالرَّمْزِ السِّرِّيّ.", fontSize = 14.sp, color = Color.Gray)
         }
         var names by remember { mutableStateOf(Profiles.names(ctx)) }
         var newName by remember { mutableStateOf("") }
