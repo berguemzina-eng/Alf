@@ -746,7 +746,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
                     Tile(
                         t.emoji, t.label, t.color,
                         Modifier.aspectRatio(1f).appear(idx),
-                        chip = 46.dp, emojiSize = 26.sp, labelSize = 13.sp, radius = 20.dp
+                        chip = 46.dp, emojiSize = 26.sp, labelSize = 15.sp, radius = 20.dp
                     ) { say(t.label); go(t.to) }
                 }
             }
