@@ -148,6 +148,29 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
                 Text("زر «مراجعة الحروف» في رحلتي يسأل عنها أولًا.", fontSize = 15.sp, color = Color.Gray)
             }
         }
+        SettingCard("📤 تَقْرِيرُ الأُسْبُوع") {
+            Text("أَرْسِلْ مُلَخَّصَ هَذَا الأُسْبُوعِ بِرِسَالَةٍ لِنَفْسِكَ أَوْ لِلْعَائِلَة.", fontSize = 15.sp, color = Color.Gray)
+            Pill("📤 شَارِكِ التَّقْرِير", Blue) {
+                val kid = Profiles.names(ctx).getOrNull(Profiles.active(ctx)) ?: ""
+                val total = vals.sum()
+                val activeDays = vals.count { it > 0 }
+                val sb = StringBuilder()
+                sb.append("📊 تقرير الأسبوع في تطبيق ألف باء").append(if (kid.isNotEmpty()) " — $kid" else "").append("\n\n")
+                sb.append("⭐ نجوم هذا الأسبوع: $total\n")
+                sb.append("📅 أيام النشاط: $activeDays من 7\n")
+                sb.append("🔥 أيام متتالية: ${Progress.streak(prefs)}\n")
+                sb.append("🗺️ الحروف المتعلَّمة: ${Journey.done(prefs)} من ${LETTERS.size}\n")
+                sb.append("📖 سور محفوظة: ${mem.size}\n")
+                if (mem.isNotEmpty()) sb.append(mem.joinToString("، ") { surahLabel(SURAHS[it]) }).append("\n")
+                val weak = LETTERS.indices.filter { Journey.misses(prefs, it) > 0 }
+                    .sortedByDescending { Journey.misses(prefs, it) }.take(6)
+                if (weak.isNotEmpty()) sb.append("🔁 حروف تحتاج مراجعة: ").append(weak.joinToString(" ") { LETTERS[it].ch }).append("\n")
+                val i = Intent(Intent.ACTION_SEND)
+                i.type = "text/plain"
+                i.putExtra(Intent.EXTRA_TEXT, sb.toString())
+                ctx.startActivity(Intent.createChooser(i, "تقرير الأسبوع"))
+            }
+        }
         SettingCard("🎙️ صوت حقيقي") {
             Text("سجّل جمل التطبيق بصوتك ليسمعها طفلك بصوت أمه أو أبيه بدل الصوت الآلي.", fontSize = 15.sp, color = Color.Gray)
             Pill("🎙️ سجّل صوتك (${VoiceBank.recCount})", Rose) { onRecord() }
