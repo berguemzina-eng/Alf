@@ -715,7 +715,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
                     Text("رحلتي", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     Text(
                         if (jd >= LETTERS.size) "أتممت كل الحروف 🏆" else "الحرف التالي: ${LETTERS[jd].ch}  (${jd}/${LETTERS.size})",
-                        fontSize = 13.sp, color = Color(0xFFEDE6FA)
+                        fontSize = 15.sp, color = Color(0xFFEDE6FA)
                     )
                 }
                 Text("➜", fontSize = 24.sp, color = Color.White)
@@ -732,7 +732,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             ) {
                 Bouncy("🌟", 30)
                 Column {
-                    Text("حَدِيثُ اليَوْم ﷺ", fontSize = 13.sp, color = DarkGold, fontWeight = FontWeight.Bold)
+                    Text("حَدِيثُ اليَوْم ﷺ", fontSize = 15.sp, color = DarkGold, fontWeight = FontWeight.Bold)
                     Text(hadith, fontSize = 17.sp, color = Plum, fontWeight = FontWeight.Bold)
                 }
             }
