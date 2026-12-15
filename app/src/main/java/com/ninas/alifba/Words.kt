@@ -114,7 +114,8 @@ fun WordQuizScreen(say: (String) -> Unit, win: () -> Unit) {
         for (w in game.second) {
             Box(
                 Modifier.fillMaxWidth().weight(1f).alpha(if (w.emoji in wrong) 0.25f else 1f)
-                    .clip(RoundedCornerShape(28.dp)).background(Color.White).border(3.dp, Gold, RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(28.dp)).background(Color.White)
+                    .border(if (wrong.size >= 2 && w.emoji == target.emoji) 7.dp else 3.dp, if (wrong.size >= 2 && w.emoji == target.emoji) Green else Gold, RoundedCornerShape(28.dp))
                     .clickable {
                         if (w.emoji == target.emoji) {
                             win(); say("${target.name}. ${praise()}"); round += 1
