@@ -430,9 +430,11 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     var stars by remember { mutableIntStateOf(prefs.getInt("stars", 0)) }
     var burst by remember { mutableIntStateOf(0) }
+    var pop by remember { mutableIntStateOf(0) }
     val win: () -> Unit = {
         stars += 1
         burst += 1
+        pop += 1
         Audio.ding()
         prefs.edit().putInt("stars", stars).apply()
         Progress.addWin(prefs)
@@ -489,6 +491,29 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             Sfx.play("levelup")
             delay(2400)
             levelBanner = 0
+        }
+    }
+    // وسام جديد: نقارن الأوسمة المكتسبة بما رأيناه سابقًا (أول تشغيل يحفظ فقط بدون احتفال)
+    var badgeBanner by remember { mutableStateOf<Badge?>(null) }
+    LaunchedEffect(stars, screen) {
+        val all = Progress.badges(prefs, stars)
+        val seen = prefs.getString("seen_badges", null)
+        if (seen != null) {
+            val old = seen.split("|").toSet()
+            val fresh = all.firstOrNull { it.got && it.title !in old }
+            if (fresh != null) {
+                badgeBanner = fresh
+                burst += 1
+            }
+        }
+        prefs.edit().putString("seen_badges", all.filter { it.got }.joinToString("|") { it.title }).apply()
+    }
+    // الإخفاء في تأثير مستقل، وتنتظر اللافتة إن كانت لافتة المستوى ظاهرة
+    LaunchedEffect(badgeBanner, levelBanner) {
+        if (badgeBanner != null && levelBanner == 0) {
+            Sfx.play("chest")
+            delay(2800)
+            badgeBanner = null
         }
     }
     val title = when (val s = screen) {
@@ -615,7 +640,9 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
     }
     if (showDock) BottomDock(screen, { screen = it }, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 8.dp))
     Confetti(burst)
+    StarPop(pop)
     if (levelBanner > 0) LevelUpBanner(levelBanner, Progress.levelTitle(stars)) { levelBanner = 0 }
+    if (levelBanner == 0) badgeBanner?.let { b -> BadgeBanner(b.emoji, b.title) { badgeBanner = null } }
     if (UiPrefs.comfort) Box(Modifier.fillMaxSize().background(Color(0x33FF9800)))
     if (ScreenTime.locked) LockOverlay(prefs)
     if (onboarding) {
