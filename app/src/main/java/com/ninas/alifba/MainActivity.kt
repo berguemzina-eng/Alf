@@ -60,8 +60,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -374,10 +376,15 @@ class MainActivity : ComponentActivity() {
             }
         }
         val appFont: FontFamily? = loadedFont
+        UiPrefs.bigText = prefs.getBoolean("bigtext", false)
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme {
-                    CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = appFont ?: FontFamily.Default)) {
+                    val dens = LocalDensity.current
+                    CompositionLocalProvider(
+                        LocalDensity provides Density(dens.density, dens.fontScale * (if (UiPrefs.bigText) 1.2f else 1f)),
+                        LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = appFont ?: FontFamily.Default)
+                    ) {
                         App({ t -> speak(t) }, prefs)
                     }
                 }
