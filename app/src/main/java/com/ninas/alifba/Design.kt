@@ -228,6 +228,7 @@ fun Tile(
 // إعدادات المظهر المشتركة
 object UiPrefs {
     var comfort by mutableStateOf(false)
+    var bigText by mutableStateOf(false)
 }
 
 // شاشة البداية المتحركة
