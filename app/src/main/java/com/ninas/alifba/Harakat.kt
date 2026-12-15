@@ -88,7 +88,7 @@ private fun HarakatLesson(say: (String) -> Unit) {
                 Text("🔊", fontSize = 28.sp)
             }
         }
-        Text("✨ أَمْثِلَةٌ أُخْرَى", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Teal)
+        Text("✨ أَمْثِلَةٌ أُخْرَى", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Teal)
         for (e in EXAMPLES) {
             Row(
                 Modifier.fillMaxWidth().glass(24.dp).bounceClick { say(e.word) }.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -112,7 +112,7 @@ private fun HarakatQuiz(say: (String) -> Unit, win: () -> Unit) {
     var wrong by remember(round) { mutableStateOf(setOf<String>()) }
     LaunchedEffect(round) { say(letter + target.mark) }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
-        Text("اسْمَعْ ثُمَّ اخْتَرِ الحَرْفَ الصَّحِيح", fontSize = 20.sp, color = Plum, textAlign = TextAlign.Center)
+        Text("اسْمَعْ ثُمَّ اخْتَرِ الحَرْفَ الصَّحِيح", fontSize = 24.sp, color = Plum, textAlign = TextAlign.Center)
         Pill(listenLabel()) { say(letter + target.mark) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for (m in MARKS) {
@@ -120,7 +120,7 @@ private fun HarakatQuiz(say: (String) -> Unit, win: () -> Unit) {
                 Box(
                     Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(24.dp))
                         .background(if (m.mark in wrong) Color(0xFFEAD7D7) else Color.White)
-                        .border(3.dp, Gold, RoundedCornerShape(24.dp))
+                        .border(if (wrong.size >= 2 && m.mark == target.mark) 7.dp else 3.dp, if (wrong.size >= 2 && m.mark == target.mark) Green else Gold, RoundedCornerShape(24.dp))
                         .bounceClick {
                             if (m.mark == target.mark) {
                                 win()
