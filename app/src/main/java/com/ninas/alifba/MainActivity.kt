@@ -646,15 +646,15 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
     if (UiPrefs.comfort) Box(Modifier.fillMaxSize().background(Color(0x33FF9800)))
     if (ScreenTime.locked) LockOverlay(prefs)
     if (onboarding) {
-        Box(
-            Modifier.fillMaxSize().background(Ivory).pointerInput(Unit) { detectTapGestures { } }
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-        ) {
-            AuroraBackground()
-            WelcomeScreen(prefs, say) { goJourney ->
-                prefs.edit().putBoolean("onboarded", true).apply()
-                onboarding = false
-                if (goJourney) screen = Screen.Journey
+        // الخلفية الليلية تملأ الشاشة كلها، والمحتوى داخل الحواف الآمنة
+        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
+            NightBackground()
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                WelcomeScreen(prefs, say) { goJourney ->
+                    prefs.edit().putBoolean("onboarded", true).apply()
+                    onboarding = false
+                    if (goJourney) screen = Screen.Journey
+                }
             }
         }
     }
