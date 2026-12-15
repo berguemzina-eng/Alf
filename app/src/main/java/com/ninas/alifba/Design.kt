@@ -98,8 +98,11 @@ fun Modifier.glassNight(radius: Dp = 26.dp): Modifier {
 // خلفية «سَماء»: ليل مُرصَّع بالنجوم وهلال متوهّج
 @Composable
 fun NightBackground() {
-    val t = rememberInfiniteTransition(label = "night")
-    val tw by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Reverse), label = "tw")
+    val tw = if (UiPrefs.reduceMotion) 0.5f else {
+        val t = rememberInfiniteTransition(label = "night")
+        val v by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Reverse), label = "tw")
+        v
+    }
     Canvas(Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
@@ -125,13 +128,16 @@ fun NightBackground() {
 // خلفية "أورورا" متحركة بهدوء مع نجوم تلمع
 @Composable
 fun AuroraBackground() {
-    val t = rememberInfiniteTransition(label = "aurora")
-    val p by t.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(16000, easing = LinearEasing), RepeatMode.Reverse),
-        label = "p"
-    )
+    val p = if (UiPrefs.reduceMotion) 0.5f else {
+        val t = rememberInfiniteTransition(label = "aurora")
+        val v by t.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(16000, easing = LinearEasing), RepeatMode.Reverse),
+            label = "p"
+        )
+        v
+    }
     Canvas(Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
@@ -229,6 +235,7 @@ fun Tile(
 object UiPrefs {
     var comfort by mutableStateOf(false)
     var bigText by mutableStateOf(false)
+    var reduceMotion by mutableStateOf(false)
 }
 
 // شاشة البداية المتحركة
@@ -282,7 +289,7 @@ fun LevelUpBanner(level: Int, title: String, onClose: () -> Unit) {
 fun StarPop(trigger: Int) {
     val a = remember { Animatable(1f) }
     LaunchedEffect(trigger) {
-        if (trigger > 0) {
+        if (trigger > 0 && !UiPrefs.reduceMotion) {
             a.snapTo(0f)
             a.animateTo(1f, tween(1000, easing = LinearEasing))
         }
@@ -328,13 +335,16 @@ fun BadgeBanner(emoji: String, title: String, onClose: () -> Unit) {
 // شخصية مرافقة تتمايل بلطف، وتشجّع الطفل عند لمسها
 @Composable
 fun Mascot(emoji: String, onTap: () -> Unit) {
-    val t = rememberInfiniteTransition(label = "mascot")
-    val dy by t.animateFloat(
-        initialValue = -4f,
-        targetValue = 4f,
-        animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse),
-        label = "dy"
-    )
+    val dy = if (UiPrefs.reduceMotion) 0f else {
+        val t = rememberInfiniteTransition(label = "mascot")
+        val v by t.animateFloat(
+            initialValue = -4f,
+            targetValue = 4f,
+            animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse),
+            label = "dy"
+        )
+        v
+    }
     Box(
         Modifier.size(56.dp).offset(y = dy.dp).bounceClick(onTap)
             .semantics { role = Role.Button; contentDescription = "الشخصية" }
@@ -422,7 +432,7 @@ fun BottomDock(current: Screen, go: (Screen) -> Unit, modifier: Modifier = Modif
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(item.emoji, fontSize = 22.sp)
-                Text(item.label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else Plum, maxLines = 1)
+                Text(item.label, fontSize = if (UiPrefs.bigText) 11.sp else 13.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else Plum, maxLines = 1)
             }
         }
     }
