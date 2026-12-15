@@ -90,6 +90,17 @@ fun SurahScreen(i: Int, say: (String) -> Unit, prefs: SharedPreferences, memoriz
         if (s.basmala) {
             Text(BASMALA, Modifier.fillMaxWidth(), fontSize = 24.sp, color = Teal, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
         }
+        var dlMsg by remember(i) { mutableStateOf("") }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            Pill("📥 حَمِّلْ هَذِهِ السُّورَة", Blue) {
+                if (Audio.downloading) return@Pill
+                dlMsg = "جَارٍ التَّحْمِيل…"
+                Audio.downloadMany(listOf(i), { d, t -> dlMsg = "$d / $t" }) { ok ->
+                    dlMsg = if (ok) "جَاهِزَةٌ بِلَا إِنْتَرْنِت ✅" else "تَعَذَّرَ التَّحْمِيل، تَأَكَّدْ مِنَ الإِنْتَرْنِت"
+                }
+            }
+            if (dlMsg.isNotEmpty()) Text(dlMsg, fontSize = 15.sp, color = Gold, fontWeight = FontWeight.Bold)
+        }
         var rep by remember { mutableIntStateOf(1) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
             Text("🔁 تَكْرَارُ الآيَة:", fontSize = 17.sp, color = Plum)
