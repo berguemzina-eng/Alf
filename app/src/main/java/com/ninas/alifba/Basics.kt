@@ -33,7 +33,7 @@ fun LettersScreen(open: (Int) -> Unit) {
     LazyVerticalGrid(GridCells.Fixed(4), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         itemsIndexed(LETTERS) { i, l ->
             Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(Color.White).clickable { open(i) }, contentAlignment = Alignment.Center) {
-                Text(l.ch, fontSize = 38.sp, fontWeight = FontWeight.Bold, color = Teal)
+                Text(l.ch, fontSize = 42.sp, fontWeight = FontWeight.Bold, color = Teal)
             }
         }
     }
@@ -102,12 +102,11 @@ fun TraceScreen(i: Int, say: (String) -> Unit, win: () -> Unit, go: (Int) -> Uni
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill(listenLabel()) { say(letterSpeech(l)) }
             Pill("🗑️ مسح") { clear += 1 }
-            Pill("التَّالِي ➜", Rose) { go((i + 1) % LETTERS.size) }
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pill("السابق") { go((i + LETTERS.size - 1) % LETTERS.size) }
-            Pill("التالي") { go((i + 1) % LETTERS.size) }
+            Pill("السابق", Slate) { go((i + LETTERS.size - 1) % LETTERS.size) }
+            Pill("التَّالِي ➜", Rose) { go((i + 1) % LETTERS.size) }
         }
     }
 }
@@ -121,9 +120,9 @@ fun DrawScreen() {
             key(clear) { DrawPad(color) }
         }
         for (row in COLORS.chunked(5)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (c in row) {
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(c.color).border(if (c.color == color) 5.dp else 2.dp, if (c.color == color) Plum else Color.LightGray, CircleShape).clickable { color = c.color })
+                    Box(Modifier.size(52.dp).clip(CircleShape).background(c.color).border(if (c.color == color) 5.dp else 2.dp, if (c.color == color) Plum else Color.LightGray, CircleShape).clickable { color = c.color })
                 }
             }
         }
