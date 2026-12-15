@@ -196,12 +196,12 @@ fun TrackLessonScreen(k: Int, i: Int, prefs: SharedPreferences, say: (String) ->
                         }
                     }
                 }
-                Text("اضغط على كل صورة لتسمعها", fontSize = 15.sp, color = Color.Gray)
+                Text("اضغط على كل صورة لتسمعها", fontSize = 15.sp, color = Muted)
                 Pill("ابدأ الأسئلة ➜", Rose) { step = 1 }
             }
             step <= nq -> {
                 val qq = lv.questions[step - 1]
-                Text("سؤال $step من $nq", fontSize = 15.sp, color = Color.Gray)
+                Text("سؤال $step من $nq", fontSize = 15.sp, color = Muted)
                 Box(
                     Modifier.size(150.dp).bounceClick { say(qq.promptSay) }.clip(RoundedCornerShape(32.dp))
                         .background(Color(0xFFFFF0CC)).border(3.dp, Gold, RoundedCornerShape(32.dp)),
@@ -209,7 +209,7 @@ fun TrackLessonScreen(k: Int, i: Int, prefs: SharedPreferences, say: (String) ->
                 ) {
                     Text(qq.promptShow, fontSize = 64.sp, fontWeight = FontWeight.Bold, color = Plum)
                 }
-                ChoiceGrid(qq.options.indices.toList(), wrong, solved, qq.answer, label = { qq.options[it] }, size = 46) { o ->
+                ChoiceGrid(qq.options.indices.toList(), wrong, solved, qq.answer, label = { qq.options[it] }, size = 46, hint = wrong.size >= 2) { o ->
                     if (solved) return@ChoiceGrid
                     if (o == qq.answer) {
                         solved = true
