@@ -229,7 +229,7 @@ fun TraceHarakaScreen(say: (String) -> Unit, win: () -> Unit) {
     }
     LaunchedEffect(round) { say(t) }
     TraceFrame(
-        header = { Text("اكْتُبِ الحَرْفَ مَعَ حَرَكَتِه", fontSize = 20.sp, color = Plum, textAlign = TextAlign.Center) },
+        header = { Text("اكْتُبِ الحَرْفَ مَعَ حَرَكَتِه", fontSize = 24.sp, color = Plum, textAlign = TextAlign.Center) },
         text = t,
         round = round,
         listen = { say(t) },
@@ -261,7 +261,7 @@ fun MissingLetterScreen(say: (String) -> Unit, win: () -> Unit) {
     LaunchedEffect(round) { say(w.name) }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
         Bouncy(w.emoji, 90)
-        Text("أَيُّ حَرْفٍ نَاقِص؟", fontSize = 20.sp, color = Plum)
+        Text("أَيُّ حَرْفٍ نَاقِص؟", fontSize = 26.sp, color = Plum)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (k in plain.indices) {
                 Box(
@@ -278,6 +278,7 @@ fun MissingLetterScreen(say: (String) -> Unit, win: () -> Unit) {
                 Box(
                     Modifier.weight(1f).aspectRatio(1f).alpha(if (l in wrong) 0.25f else 1f)
                         .clip(RoundedCornerShape(24.dp)).background(Rose)
+                        .border(if (wrong.size >= 2 && l == plain[hole].toString()) 7.dp else 0.dp, Green, RoundedCornerShape(24.dp))
                         .bounceClick {
                             if (l == plain[hole].toString()) {
                                 win()
@@ -311,12 +312,13 @@ fun DictationScreen(say: (String) -> Unit, win: () -> Unit) {
     var wrong by remember(round) { mutableStateOf(setOf<String>()) }
     LaunchedEffect(round) { say(g.first.name) }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
-        Text("اسْمَعْ ثُمَّ اخْتَرِ الكَلِمَةَ الصَّحِيحَة", fontSize = 20.sp, color = Plum, textAlign = TextAlign.Center)
+        Text("اسْمَعْ ثُمَّ اخْتَرِ الكَلِمَةَ الصَّحِيحَة", fontSize = 24.sp, color = Plum, textAlign = TextAlign.Center)
         Pill(listenLabel()) { say(g.first.name) }
         for (w in g.second) {
             val txt = plainArabic(w.name)
             Box(
                 Modifier.fillMaxWidth().alpha(if (txt in wrong) 0.25f else 1f).glass(24.dp)
+                    .border(if (wrong.size >= 2 && w.emoji == g.first.emoji) 6.dp else 0.dp, Green, RoundedCornerShape(24.dp))
                     .bounceClick {
                         if (w.emoji == g.first.emoji) {
                             win()
