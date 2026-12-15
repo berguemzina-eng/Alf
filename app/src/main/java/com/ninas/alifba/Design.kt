@@ -336,7 +336,7 @@ fun ProgressRing(
 fun SectionTitle(text: String) {
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.width(5.dp).height(18.dp).clip(RoundedCornerShape(3.dp)).background(Gold))
-        Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color(0xFFEDE6FA))
+        Text(text, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFFEDE6FA))
     }
 }
 
