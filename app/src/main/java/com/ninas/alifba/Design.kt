@@ -373,7 +373,7 @@ fun BottomDock(current: Screen, go: (Screen) -> Unit, modifier: Modifier = Modif
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(item.emoji, fontSize = 22.sp)
-                Text(item.label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else Plum, maxLines = 1)
+                Text(item.label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else Plum, maxLines = 1)
             }
         }
     }
