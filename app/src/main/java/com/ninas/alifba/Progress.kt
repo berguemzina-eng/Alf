@@ -255,7 +255,7 @@ fun ContinueCard(prefs: SharedPreferences, i: Int, onClick: () -> Unit) {
     ) {
         Text("📖", fontSize = 36.sp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("تَابِعْ حِفْظَكَ", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Teal)
+            Text("تَابِعْ حِفْظَكَ", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Teal)
             Text(surahLabel(s), fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Plum)
             ProgressBar(done.toFloat() / n, Teal)
         }
@@ -271,7 +271,7 @@ fun StatBox(emoji: String, value: String, label: String, modifier: Modifier) {
     ) {
         Text(emoji, fontSize = 26.sp)
         Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Teal)
-        Text(label, fontSize = 13.sp, color = Color.Gray, textAlign = TextAlign.Center)
+        Text(label, fontSize = 15.sp, color = Color.Gray, textAlign = TextAlign.Center)
     }
 }
 
@@ -330,7 +330,7 @@ fun AchievementsScreen(prefs: SharedPreferences, stars: Int) {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(if (open) iv.value.first else "🔒", fontSize = 30.sp)
-                        Text(if (open) "" else "م${iv.value.second}", fontSize = 11.sp, color = Color.Gray)
+                        Text(if (open) "" else "م${iv.value.second}", fontSize = 13.sp, color = Color.Gray)
                     }
                 }
                 repeat(5 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -347,7 +347,7 @@ fun AchievementsScreen(prefs: SharedPreferences, stars: Int) {
                     ) {
                         Text(if (b.got) b.emoji else "🔒", fontSize = 32.sp)
                         Text(b.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
-                        Text(b.hint, fontSize = 11.sp, color = Color.Gray, textAlign = TextAlign.Center)
+                        Text(b.hint, fontSize = 13.sp, color = Color.Gray, textAlign = TextAlign.Center)
                     }
                 }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
