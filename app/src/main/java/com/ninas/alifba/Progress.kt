@@ -3,6 +3,7 @@ package com.ninas.alifba
 import android.content.SharedPreferences
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -336,18 +337,23 @@ fun AchievementsScreen(prefs: SharedPreferences, stars: Int) {
                 repeat(5 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        Text("🏅 أَوْسِمَتِي", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFFEDE6FA))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("🏅 أَوْسِمَتِي", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFFEDE6FA))
+            Text("${badges.count { it.got }}/${badges.size}", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Gold)
+        }
         for (row in badges.chunked(3)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (b in row) {
                     Column(
-                        Modifier.weight(1f).alpha(if (b.got) 1f else 0.35f).clip(RoundedCornerShape(20.dp))
-                            .background(if (b.got) Color(0xFFFFF0CC) else Color.White).padding(10.dp),
+                        Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
+                            .background(if (b.got) Color(0xFFFFF0CC) else Color(0xFFEDE8F7))
+                            .border(if (b.got) 2.dp else 0.dp, if (b.got) Gold else Color.Transparent, RoundedCornerShape(20.dp))
+                            .padding(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(if (b.got) b.emoji else "🔒", fontSize = 32.sp)
-                        Text(b.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
-                        Text(b.hint, fontSize = 13.sp, color = Color.Gray, textAlign = TextAlign.Center)
+                        Text(if (b.got) b.emoji else "🔒", Modifier.alpha(if (b.got) 1f else 0.5f), fontSize = 32.sp)
+                        Text(b.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
+                        Text(b.hint, fontSize = 13.sp, color = Color(0xFF6B5E85), textAlign = TextAlign.Center)
                     }
                 }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
