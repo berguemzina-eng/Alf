@@ -1,6 +1,7 @@
 package com.ninas.alifba
 
 import android.content.SharedPreferences
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -21,6 +22,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// لون النص الفاتح فوق الخلفية الليلية
+private val WelcomeCream = Color(0xFFEDE6FA)
+
 // شاشة الترحيب أول مرة: الاسم، بنت أو ولد، الشخصية، رمز الوالدين، ثم نبدأ الرحلة
 @Composable
 fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolean) -> Unit) {
@@ -31,6 +35,14 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
     var name by remember { mutableStateOf("") }
     var avatar by remember { mutableIntStateOf(prefs.getInt("avatar", 0)) }
     val starters = remember { Progress.AVATARS.withIndex().filter { it.value.second <= 1 }.map { it.index } }
+
+    // زر الرجوع في الهاتف يرجع خطوة (ولا يعود إلى خطوة الرمز السري بعد إنشائه)
+    BackHandler(step > 0) {
+        step = when (step) {
+            4, 5 -> 3
+            else -> step - 1
+        }
+    }
 
     LaunchedEffect(step) {
         when (step) {
@@ -49,23 +61,26 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
         // نقاط الخطوات
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (k in 0..5) {
-                Box(Modifier.size(if (k == step) 14.dp else 10.dp).clip(CircleShape).background(if (k <= step) Teal else Color(0x22000000)))
+                Box(Modifier.size(if (k == step) 14.dp else 10.dp).clip(CircleShape).background(if (k <= step) Gold else Color.White.copy(alpha = 0.25f)))
             }
         }
         when (step) {
             0 -> {
-                Bouncy("🌙", 110)
-                Text("أهلًا بك في ألف باء", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Teal, textAlign = TextAlign.Center)
-                Text("نتعلم الحروف والقرآن والقصص… ونلعب!", fontSize = 18.sp, color = Plum, textAlign = TextAlign.Center)
+                Bouncy("🌙", 120)
+                Text("أهلًا بك في ألف باء", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Gold, textAlign = TextAlign.Center)
+                Text("نتعلم الحروف والقرآن والقصص… ونلعب!", fontSize = 20.sp, color = WelcomeCream, textAlign = TextAlign.Center)
                 Pill("هيا ➜", Rose) { Sfx.play("pop"); step = 1 }
             }
             1 -> {
                 Bouncy("✏️", 80)
-                Text("ما اسم طفلك؟", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Teal)
-                OutlinedTextField(
-                    value = name, onValueChange = { if (it.length <= 20) name = it },
-                    label = { Text("الاسم") }, singleLine = true, modifier = Modifier.fillMaxWidth()
-                )
+                Text("ما اسم طفلك؟", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Gold)
+                // الحقل داخل بطاقة بيضاء ليبقى النص والعنوان مقروءين على الخلفية الليلية
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White)) {
+                    OutlinedTextField(
+                        value = name, onValueChange = { if (it.length <= 20) name = it },
+                        label = { Text("الاسم") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Pill("تخطّي", Slate) { step = 2 }
                     Pill("التالي ➜", Rose) {
@@ -76,11 +91,11 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
                 }
             }
             2 -> {
-                Text("بنت أم ولد؟", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Teal)
+                Text("بنت أم ولد؟", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Gold)
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     for (girl in listOf(true, false)) {
                         Column(
-                            Modifier.size(150.dp).bounceClick {
+                            Modifier.size(156.dp).bounceClick {
                                 setGender(girl)
                                 Audio.save()
                                 Sfx.play("pop")
@@ -91,13 +106,13 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
                             verticalArrangement = Arrangement.Center
                         ) {
                             Text(if (girl) "👧" else "👦", fontSize = 70.sp)
-                            Text(if (girl) "بنت" else "ولد", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(if (girl) "بنت" else "ولد", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                     }
                 }
             }
             3 -> {
-                Text("اختر صديقك في الرحلة", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Teal, textAlign = TextAlign.Center)
+                Text("اختر صديقك في الرحلة", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Gold, textAlign = TextAlign.Center)
                 Bouncy(Progress.AVATARS[avatar].first, 100)
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     for (a in starters) {
@@ -114,20 +129,21 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
                         }
                     }
                 }
-                Text("تفتح شخصيات أخرى كلما ارتفع مستواك ⭐", fontSize = 15.sp, color = Color.Gray, textAlign = TextAlign.Center)
+                Text("تفتح شخصيات أخرى كلما ارتفع مستواك ⭐", fontSize = 16.sp, color = WelcomeCream, textAlign = TextAlign.Center)
                 Pill("التالي ➜", Rose) { step = if (needPin) 4 else 5 }
             }
             4 -> {
-                Text("للوالدين: رمز سري يحمي الإعدادات والمشاركة", fontSize = 17.sp, color = Plum, textAlign = TextAlign.Center)
-                Box(Modifier.fillMaxWidth().height(520.dp)) {
+                Text("للوالدين: رمز سري يحمي الإعدادات والمشاركة", fontSize = 18.sp, color = WelcomeCream, textAlign = TextAlign.Center)
+                // لوحة الرمز نصوصها داكنة، فنضعها داخل بطاقة فاتحة
+                Box(Modifier.fillMaxWidth().height(520.dp).glass(24.dp).padding(8.dp)) {
                     PinGate(meta) { step = 5 }
                 }
                 Pill("لاحقًا", Slate) { step = 5 }
             }
             else -> {
                 Bouncy(Progress.avatar(prefs), 110)
-                Text("هيا نبدأ الرحلة! 🗺️", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Teal)
-                Text("نبدأ بحرف الألف، وكل حرف تتعلمه يفتح الذي بعده", fontSize = 17.sp, color = Plum, textAlign = TextAlign.Center)
+                Text("هيا نبدأ الرحلة! 🗺️", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Gold, textAlign = TextAlign.Center)
+                Text("نبدأ بحرف الألف، وكل حرف تتعلمه يفتح الذي بعده", fontSize = 19.sp, color = WelcomeCream, textAlign = TextAlign.Center)
                 Pill("ابدأ ➜", Rose) { Sfx.play("success"); done(true) }
                 Pill("الصفحة الرئيسية", Slate) { done(false) }
             }
