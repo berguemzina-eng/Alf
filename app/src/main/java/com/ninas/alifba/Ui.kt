@@ -1,6 +1,7 @@
 package com.ninas.alifba
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -18,11 +19,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.sin
 
 // لوحة «غَيْمَة»: باستيل ناعم وحالِم (الأسماء ثابتة ليتحدّث كل التطبيق)
 val Teal = Color(0xFF6E57C8)      // اللون الأساسي: ليلكي
@@ -88,17 +93,44 @@ fun Confetti(trigger: Int) {
     LaunchedEffect(trigger) {
         if (trigger > 0) {
             progress.snapTo(0f)
-            progress.animateTo(1f, tween(1400))
+            progress.animateTo(1f, tween(2200, easing = LinearEasing))
         }
     }
     val p = progress.value
     if (p < 1f) {
         Canvas(Modifier.fillMaxSize()) {
-            val colors = listOf(Gold, Rose, Teal, Orange, Green, Blue)
-            for (k in 0 until 40) {
-                val x = size.width * (((k * 37) % 100) / 100f)
-                val y = size.height * (p * (0.55f + (k % 5) * 0.12f)) - 30f
-                drawCircle(colors[k % colors.size], 8f + (k % 4) * 4f, Offset(x, y))
+            val colors = listOf(Gold, Rose, Teal, Orange, Green, Blue, Color(0xFFFFD36E))
+            // تتلاشى القصاصات في آخر ٢٠٪ من الحركة
+            val fade = if (p > 0.8f) (1f - p) / 0.2f else 1f
+            for (k in 0 until 60) {
+                val delay = (k % 6) * 0.04f
+                val t = ((p - delay) / (1f - delay)).coerceIn(0f, 1f)
+                val speed = 0.75f + (k % 5) * 0.1f
+                val x = size.width * (((k * 37) % 100) / 100f) + sin(t * 6f + k) * 26f
+                val y = -30f + size.height * 0.95f * (t * 0.6f + t * t * 0.4f) * speed
+                val spin = t * 540f * (if (k % 2 == 0) 1f else -1f) + k * 25f
+                val c = colors[k % colors.size].copy(alpha = fade)
+                when (k % 3) {
+                    0 -> drawCircle(c, 6f + (k % 4) * 3f, Offset(x, y))
+                    1 -> rotate(spin, Offset(x, y)) {
+                        drawRect(c, Offset(x - 9f, y - 5f), Size(18f, 10f))
+                    }
+                    else -> rotate(spin, Offset(x, y)) {
+                        val r = 11f + (k % 3) * 4f
+                        val star = Path().apply {
+                            moveTo(x, y - r)
+                            lineTo(x + r * 0.28f, y - r * 0.28f)
+                            lineTo(x + r, y)
+                            lineTo(x + r * 0.28f, y + r * 0.28f)
+                            lineTo(x, y + r)
+                            lineTo(x - r * 0.28f, y + r * 0.28f)
+                            lineTo(x - r, y)
+                            lineTo(x - r * 0.28f, y - r * 0.28f)
+                            close()
+                        }
+                        drawPath(star, c)
+                    }
+                }
             }
         }
     }
