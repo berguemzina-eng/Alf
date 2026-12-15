@@ -1,0 +1,105 @@
+package com.ninas.alifba
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// لوحة «غَيْمَة»: باستيل ناعم وحالِم (الأسماء ثابتة ليتحدّث كل التطبيق)
+val Teal = Color(0xFF6E57C8)      // اللون الأساسي: ليلكي
+val Gold = Color(0xFFF4B63F)      // النجوم
+val Rose = Color(0xFFFF8FB2)      // وردي حلوى
+val Ivory = Color(0xFFF7F1FF)     // خلفية فاتحة ليلكية
+val Plum = Color(0xFF4A3B63)      // لون النص الداكن
+val Orange = Color(0xFFFF9E7A)    // خوخي
+val Green = Color(0xFF4FC9A6)     // نعناعي
+val Blue = Color(0xFF5C8BD6)      // أزرق لطيف
+val DarkGold = Color(0xFFC98A1E)
+val Brown = Color(0xFF9A6A48)
+val Slate = Color(0xFF8B7FA3)     // رمادي ليلكي للنص الثانوي
+
+// الإعدادات المشتركة (تُحفظ في SharedPreferences عبر Audio.save)
+object Cfg {
+    var girl by mutableStateOf(true)
+    var pitch by mutableFloatStateOf(1.1f)
+    var rate by mutableFloatStateOf(0.8f)
+    var reciter by mutableStateOf("Minshawy_Teacher_128kbps")
+    var useRecitation by mutableStateOf(true)
+    var voiceName by mutableStateOf("")
+}
+
+fun setGender(girl: Boolean) {
+    Cfg.girl = girl
+    Cfg.pitch = if (girl) 1.1f else 0.85f
+    Audio.applyTts()
+    Audio.save()
+}
+
+fun praise(): String = listOf(
+    "مَا شَاءَ اللَّه",
+    "الحَمْدُ لِلَّه",
+    if (Cfg.girl) "أَحْسَنْتِ، بَارَكَ اللَّهُ فِيكِ" else "أَحْسَنْتَ، بَارَكَ اللَّهُ فِيكَ"
+).random()
+
+fun retry(): String {
+    Sfx.play("wrong", 0.6f)
+    return retryText()
+}
+
+fun retryText(): String = if (Cfg.girl) "حَاوِلِي مَرَّةً أُخْرَى" else "حَاوِلْ مَرَّةً أُخْرَى"
+fun listenLabel(): String = if (Cfg.girl) "🔊 اسمعي" else "🔊 استمع"
+
+// صورة كبيرة تنبض بلطف
+@Composable
+fun Bouncy(emoji: String, size: Int) {
+    val t = rememberInfiniteTransition(label = "bounce")
+    val s by t.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "scale"
+    )
+    Text(emoji, Modifier.scale(s), fontSize = size.sp)
+}
+
+// احتفال بالقصاصات الملوّنة عند كل إجابة صحيحة
+@Composable
+fun Confetti(trigger: Int) {
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(trigger) {
+        if (trigger > 0) {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(1400))
+        }
+    }
+    val p = progress.value
+    if (p < 1f) {
+        Canvas(Modifier.fillMaxSize()) {
+            val colors = listOf(Gold, Rose, Teal, Orange, Green, Blue)
+            for (k in 0 until 40) {
+                val x = size.width * (((k * 37) % 100) / 100f)
+                val y = size.height * (p * (0.55f + (k % 5) * 0.12f)) - 30f
+                drawCircle(colors[k % colors.size], 8f + (k % 4) * 4f, Offset(x, y))
+            }
+        }
+    }
+}
