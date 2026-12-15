@@ -670,11 +670,11 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
     val last = prefs.getInt("last_surah", -1)
     val hadith = remember { HADITHS[java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) % HADITHS.size] }
     LazyVerticalGrid(
-        GridCells.Fixed(2), Modifier.fillMaxSize(),
+        GridCells.Fixed(3), Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 12.dp)
     ) {
-        item(span = { GridItemSpan(2) }) {
+        item(span = { GridItemSpan(3) }) {
             Box(
                 Modifier.fillMaxWidth()
                     .shadow(10.dp, RoundedCornerShape(22.dp), ambientColor = Teal.copy(alpha = 0.30f), spotColor = Teal.copy(alpha = 0.45f))
@@ -698,8 +698,8 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
                 }
             }
         }
-        item(span = { GridItemSpan(2) }) { HomeStatus(prefs, stars) }
-        item(span = { GridItemSpan(2) }) {
+        item(span = { GridItemSpan(3) }) { HomeStatus(prefs, stars) }
+        item(span = { GridItemSpan(3) }) {
             val jd = Journey.done(prefs)
             Row(
                 Modifier.fillMaxWidth().bounceClick { go(Screen.Journey) }
@@ -721,9 +721,9 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             }
         }
         if (last in SURAHS.indices) {
-            item(span = { GridItemSpan(2) }) { ContinueCard(prefs, last) { go(Screen.Memorize(last)) } }
+            item(span = { GridItemSpan(3) }) { ContinueCard(prefs, last) { go(Screen.Memorize(last)) } }
         }
-        item(span = { GridItemSpan(2) }) {
+        item(span = { GridItemSpan(3) }) {
             Row(
                 Modifier.fillMaxWidth().glass(20.dp, Color(0xFFFFF0CC))
                     .clickable { say("قَالَ رَسُولُ اللَّهِ ﷺ: $hadith") }.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -737,22 +737,17 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             }
         }
         var n = 0
-        for ((si, sec) in sections.withIndex()) {
-            item(span = { GridItemSpan(2) }) { SectionTitle(sec.title) }
-            val heroOffset = if (si == 0) 1 else 0
-            sec.tiles.forEachIndexed { k, t ->
+        for (sec in sections) {
+            item(span = { GridItemSpan(3) }) { SectionTitle(sec.title) }
+            sec.tiles.forEach { t ->
                 val idx = n
                 n += 1
-                val hero = si == 0 && k == 0
-                val lastOdd = k == sec.tiles.size - 1 && (sec.tiles.size - heroOffset) % 2 == 1
-                val wide = hero || lastOdd
-                item(span = { GridItemSpan(if (wide) 2 else 1) }) {
-                    val m = when {
-                        hero -> Modifier.fillMaxWidth().height(96.dp)
-                        wide -> Modifier.fillMaxWidth().height(70.dp)
-                        else -> Modifier.aspectRatio(1.5f)
-                    }
-                    Tile(t.emoji, t.label, t.color, m.appear(idx)) { say(t.label); go(t.to) }
+                item(span = { GridItemSpan(1) }) {
+                    Tile(
+                        t.emoji, t.label, t.color,
+                        Modifier.aspectRatio(0.88f).appear(idx),
+                        chip = 40.dp, emojiSize = 22.sp, labelSize = 11.5.sp, radius = 18.dp
+                    ) { say(t.label); go(t.to) }
                 }
             }
         }
