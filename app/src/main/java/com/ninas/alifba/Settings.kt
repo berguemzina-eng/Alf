@@ -65,6 +65,19 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
             }
             Text("يُكَبِّرُ كُلَّ الكِتَابَةِ فِي التَّطْبِيقِ لِتَكُونَ أَوْضَحَ لِلصِّغَار.", fontSize = 15.sp, color = Color.Gray)
         }
+        SettingCard("🐢 حَرَكَةٌ هَادِئَة") {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Choice("🐢 هَادِئَة", UiPrefs.reduceMotion) {
+                    UiPrefs.reduceMotion = true
+                    prefs.edit().putBoolean("reducemotion", true).apply()
+                }
+                Choice("✨ عَادِيَّة", !UiPrefs.reduceMotion) {
+                    UiPrefs.reduceMotion = false
+                    prefs.edit().putBoolean("reducemotion", false).apply()
+                }
+            }
+            Text("تُوقِفُ الأَشْكَالَ المُتَحَرِّكَةَ وَالقُصَاصَاتِ لِشَاشَةٍ أَهْدَأَ.", fontSize = 15.sp, color = Color.Gray)
+        }
         SettingCard("👁️ رَاحَةُ العَيْن") {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Choice("🌙 مُفَعَّل", UiPrefs.comfort) {
