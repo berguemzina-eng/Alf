@@ -38,7 +38,7 @@ fun SettingCard(title: String, content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun Choice(text: String, selected: Boolean, onClick: () -> Unit) {
-    Pill(text, if (selected) Teal else Color(0xFFB8B0A6), onClick)
+    Pill(text, if (selected) Teal else Slate, onClick)
 }
 
 @Composable
@@ -52,6 +52,35 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
                 Choice("👦 وَلَد", !Cfg.girl) { setGender(false); say(TEST) }
             }
         }
+        SettingCard("🔠 حَجْمُ الخَطّ") {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Choice("🔠 كَبِير", UiPrefs.bigText) {
+                    UiPrefs.bigText = true
+                    prefs.edit().putBoolean("bigtext", true).apply()
+                }
+                Choice("🔤 عَادِي", !UiPrefs.bigText) {
+                    UiPrefs.bigText = false
+                    prefs.edit().putBoolean("bigtext", false).apply()
+                }
+            }
+            Text("يُكَبِّرُ كُلَّ الكِتَابَةِ فِي التَّطْبِيقِ لِتَكُونَ أَوْضَحَ لِلصِّغَار.", fontSize = 15.sp, color = Color.Gray)
+        }
+        SettingCard("👁️ رَاحَةُ العَيْن") {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Choice("🌙 مُفَعَّل", UiPrefs.comfort) {
+                    UiPrefs.comfort = true
+                    prefs.edit().putBoolean("comfort", true).apply()
+                }
+                Choice("☀️ عَادِي", !UiPrefs.comfort) {
+                    UiPrefs.comfort = false
+                    prefs.edit().putBoolean("comfort", false).apply()
+                }
+            }
+            Text("يُلَوِّنُ الشَّاشَةَ بِدِفْءٍ لَطِيفٍ يُرِيحُ العَيْنَ فِي المَسَاء.", fontSize = 15.sp, color = Color.Gray)
+        }
+        SettingCard("👨‍👩‍👧 لِلْوَالِدَيْن") {
+            Pill("🔐 لَوْحَةُ الوَالِدَيْن", Slate) { openParent() }
+        }
         val sctx = LocalContext.current
         var sfx by remember { mutableStateOf(prefs.getBoolean("sfx", true)) }
         var dl by remember { mutableStateOf("") }
@@ -63,7 +92,7 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
             }
         }
         SettingCard("📥 التِّلَاوَةُ بِلَا إِنْتَرْنِت") {
-            Text("حَمِّلْ تِلَاوَةَ سُوَرِ الأَطْفَالِ مَرَّةً وَاحِدَةً لِتَعْمَلَ دُونَ إِنْتَرْنِت.", fontSize = 14.sp, color = Plum)
+            Text("حَمِّلْ تِلَاوَةَ سُوَرِ الأَطْفَالِ مَرَّةً وَاحِدَةً لِتَعْمَلَ دُونَ إِنْتَرْنِت.", fontSize = 15.sp, color = Plum)
             Pill("📥 حَمِّلْ سُوَرَ الأَطْفَال", Blue) {
                 if (Audio.downloading) return@Pill
                 dl = "جَارٍ التَّحْمِيل…"
@@ -85,45 +114,16 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
                     }
                 }
             }
-            Text("تَحْمِيلُ المُصْحَفِ كَامِلًا يَحْتَاجُ مِسَاحَةً كَبِيرَةً (مِئَاتِ المِيغَابَايْت)، وَالأَفْضَلُ عَلَى شَبَكَةِ وَايْ فَاي.", fontSize = 14.sp, color = Color.Gray)
+            Text("تَحْمِيلُ المُصْحَفِ كَامِلًا يَحْتَاجُ مِسَاحَةً كَبِيرَةً (مِئَاتِ المِيغَابَايْت)، وَالأَفْضَلُ عَلَى شَبَكَةِ وَايْ فَاي.", fontSize = 15.sp, color = Color.Gray)
             val shown = if (dl.isEmpty() && Audio.downloading) "جَارٍ التَّحْمِيل…" else dl
             if (shown.isNotEmpty()) Text(shown, fontSize = 15.sp, color = Teal, fontWeight = FontWeight.Bold)
-        }
-        SettingCard("🔠 حَجْمُ الخَطّ") {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Choice("🔠 كَبِير", UiPrefs.bigText) {
-                    UiPrefs.bigText = true
-                    prefs.edit().putBoolean("bigtext", true).apply()
-                }
-                Choice("🔤 عَادِي", !UiPrefs.bigText) {
-                    UiPrefs.bigText = false
-                    prefs.edit().putBoolean("bigtext", false).apply()
-                }
-            }
-            Text("يُكَبِّرُ كُلَّ الكِتَابَةِ فِي التَّطْبِيقِ لِتَكُونَ أَوْضَحَ لِلصِّغَار.", fontSize = 14.sp, color = Color.Gray)
-        }
-        SettingCard("👁️ رَاحَةُ العَيْن") {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Choice("🌙 مُفَعَّل", UiPrefs.comfort) {
-                    UiPrefs.comfort = true
-                    prefs.edit().putBoolean("comfort", true).apply()
-                }
-                Choice("☀️ عَادِي", !UiPrefs.comfort) {
-                    UiPrefs.comfort = false
-                    prefs.edit().putBoolean("comfort", false).apply()
-                }
-            }
-            Text("يُلَوِّنُ الشَّاشَةَ بِدِفْءٍ لَطِيفٍ يُرِيحُ العَيْنَ فِي المَسَاء.", fontSize = 14.sp, color = Color.Gray)
-        }
-        SettingCard("👨‍👩‍👧 لِلْوَالِدَيْن") {
-            Pill("🔐 لَوْحَةُ الوَالِدَيْن", Slate) { openParent() }
         }
         SettingCard("🎙️ صَوْتُ الهَاتِف (احْتِيَاطِيّ)") {
             if (voices.isEmpty()) {
                 Text("لَمْ أَجِدْ صَوْتًا عَرَبِيًّا. ثَبِّتْهُ مِنْ إِعْدَادَاتِ الهَاتِف ← تَحْوِيلُ النَّصِّ إِلَى كَلَام", fontSize = 16.sp, color = Plum)
             } else {
                 Text("الصَّوْتُ ${vIdx + 1} مِنْ ${voices.size}", fontSize = 18.sp, color = Plum)
-                Text(voices[vIdx], fontSize = 14.sp, color = Color.Gray)
+                Text(voices[vIdx], fontSize = 15.sp, color = Color.Gray)
                 Pill("🔄 صَوْتٌ آخَر") {
                     vIdx = (vIdx + 1) % voices.size
                     Audio.chooseVoice(vIdx)
@@ -148,7 +148,7 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
         SettingCard("🧑 صَوْتٌ بَشَرِيٌّ حَقِيقِيّ") {
             Text(
                 "كُلُّ الكَلَامِ فِي التَّطْبِيقِ (الحُرُوفُ وَالكَلِمَاتُ وَالأَرْقَامُ وَالأَلْعَابُ) يُقْرَأُ بِصَوْتٍ بَشَرِيٍّ مُسَجَّلٍ دَاخِلَ التَّطْبِيقِ، وَيَعْمَلُ بِلَا إِنْتَرْنِت. اخْتَرْ بِنْت أَوْ وَلَد فِي الأَعْلَى.",
-                fontSize = 14.sp, color = Plum
+                fontSize = 15.sp, color = Plum
             )
             Pill("▶ جَرِّبِ الصَّوْتَ", Green) { say(TEST) }
         }
@@ -171,7 +171,7 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
             Pill("▶ جَرِّبِ التِّلَاوَة", Green) { Audio.playAyah(0, 1, SURAHS[0].ayahs[1]) }
             Text(
                 "تُحَمَّلُ كُلُّ آيَةٍ مِنَ الإِنْتَرْنِت مَرَّةً وَاحِدَة ثُمَّ تُحْفَظُ فِي الهَاتِف، فَتَعْمَلُ بَعْدَهَا بِلَا إِنْتَرْنِت. إِذَا تَعَذَّرَ التَّحْمِيلُ يُقْرَأُ النَّصُّ بِصَوْتِ الهَاتِف.",
-                fontSize = 14.sp, color = Color.Gray, textAlign = TextAlign.Center
+                fontSize = 15.sp, color = Color.Gray, textAlign = TextAlign.Center
             )
         }
     }
