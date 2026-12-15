@@ -89,6 +89,19 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
             val shown = if (dl.isEmpty() && Audio.downloading) "جَارٍ التَّحْمِيل…" else dl
             if (shown.isNotEmpty()) Text(shown, fontSize = 15.sp, color = Teal, fontWeight = FontWeight.Bold)
         }
+        SettingCard("🔠 حَجْمُ الخَطّ") {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Choice("🔠 كَبِير", UiPrefs.bigText) {
+                    UiPrefs.bigText = true
+                    prefs.edit().putBoolean("bigtext", true).apply()
+                }
+                Choice("🔤 عَادِي", !UiPrefs.bigText) {
+                    UiPrefs.bigText = false
+                    prefs.edit().putBoolean("bigtext", false).apply()
+                }
+            }
+            Text("يُكَبِّرُ كُلَّ الكِتَابَةِ فِي التَّطْبِيقِ لِتَكُونَ أَوْضَحَ لِلصِّغَار.", fontSize = 14.sp, color = Color.Gray)
+        }
         SettingCard("👁️ رَاحَةُ العَيْن") {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Choice("🌙 مُفَعَّل", UiPrefs.comfort) {
