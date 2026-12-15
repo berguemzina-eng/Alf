@@ -85,7 +85,7 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
                     }
                 }
             }
-            Text("تَحْمِيلُ المُصْحَفِ كَامِلًا يَحْتَاجُ مِسَاحَةً كَبِيرَةً (مِئَاتِ المِيغَابَايْت)، وَالأَفْضَلُ عَلَى شَبَكَةِ وَايْ فَاي.", fontSize = 13.sp, color = Color.Gray)
+            Text("تَحْمِيلُ المُصْحَفِ كَامِلًا يَحْتَاجُ مِسَاحَةً كَبِيرَةً (مِئَاتِ المِيغَابَايْت)، وَالأَفْضَلُ عَلَى شَبَكَةِ وَايْ فَاي.", fontSize = 14.sp, color = Color.Gray)
             val shown = if (dl.isEmpty() && Audio.downloading) "جَارٍ التَّحْمِيل…" else dl
             if (shown.isNotEmpty()) Text(shown, fontSize = 15.sp, color = Teal, fontWeight = FontWeight.Bold)
         }
@@ -100,7 +100,7 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
                     prefs.edit().putBoolean("comfort", false).apply()
                 }
             }
-            Text("يُلَوِّنُ الشَّاشَةَ بِدِفْءٍ لَطِيفٍ يُرِيحُ العَيْنَ فِي المَسَاء.", fontSize = 13.sp, color = Color.Gray)
+            Text("يُلَوِّنُ الشَّاشَةَ بِدِفْءٍ لَطِيفٍ يُرِيحُ العَيْنَ فِي المَسَاء.", fontSize = 14.sp, color = Color.Gray)
         }
         SettingCard("👨‍👩‍👧 لِلْوَالِدَيْن") {
             Pill("🔐 لَوْحَةُ الوَالِدَيْن", Slate) { openParent() }
@@ -110,7 +110,7 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
                 Text("لَمْ أَجِدْ صَوْتًا عَرَبِيًّا. ثَبِّتْهُ مِنْ إِعْدَادَاتِ الهَاتِف ← تَحْوِيلُ النَّصِّ إِلَى كَلَام", fontSize = 16.sp, color = Plum)
             } else {
                 Text("الصَّوْتُ ${vIdx + 1} مِنْ ${voices.size}", fontSize = 18.sp, color = Plum)
-                Text(voices[vIdx], fontSize = 13.sp, color = Color.Gray)
+                Text(voices[vIdx], fontSize = 14.sp, color = Color.Gray)
                 Pill("🔄 صَوْتٌ آخَر") {
                     vIdx = (vIdx + 1) % voices.size
                     Audio.chooseVoice(vIdx)
@@ -158,7 +158,7 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
             Pill("▶ جَرِّبِ التِّلَاوَة", Green) { Audio.playAyah(0, 1, SURAHS[0].ayahs[1]) }
             Text(
                 "تُحَمَّلُ كُلُّ آيَةٍ مِنَ الإِنْتَرْنِت مَرَّةً وَاحِدَة ثُمَّ تُحْفَظُ فِي الهَاتِف، فَتَعْمَلُ بَعْدَهَا بِلَا إِنْتَرْنِت. إِذَا تَعَذَّرَ التَّحْمِيلُ يُقْرَأُ النَّصُّ بِصَوْتِ الهَاتِف.",
-                fontSize = 13.sp, color = Color.Gray, textAlign = TextAlign.Center
+                fontSize = 14.sp, color = Color.Gray, textAlign = TextAlign.Center
             )
         }
     }
