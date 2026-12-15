@@ -209,8 +209,8 @@ fun LessonScreen(i: Int, prefs: SharedPreferences, say: (String) -> Unit, win: (
                 }
             }
             2 -> {
-                Text("أين حرف ${l.ch} ؟", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Plum)
-                ChoiceGrid(opts, wrong, solved, i, label = { LETTERS[it].ch }, size = 52) { k ->
+                Text("أين حرف ${l.ch} ؟", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Plum)
+                ChoiceGrid(opts, wrong, solved, i, label = { LETTERS[it].ch }, size = 52, hint = wrong.size >= 2) { k ->
                     if (solved) return@ChoiceGrid
                     if (k == i) {
                         solved = true
@@ -226,8 +226,8 @@ fun LessonScreen(i: Int, prefs: SharedPreferences, say: (String) -> Unit, win: (
                 LaunchedEffect(solved) { if (solved) { delay(1300); step = 3 } }
             }
             3 -> {
-                Text("أي صورة تبدأ بحرف ${l.ch} ؟", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
-                ChoiceGrid(opts, wrong, solved, i, label = { LETTERS[it].emoji }, size = 56) { k ->
+                Text("أي صورة تبدأ بحرف ${l.ch} ؟", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
+                ChoiceGrid(opts, wrong, solved, i, label = { LETTERS[it].emoji }, size = 56, hint = wrong.size >= 2) { k ->
                     if (solved) return@ChoiceGrid
                     if (k == i) {
                         solved = true
@@ -266,7 +266,7 @@ fun LessonScreen(i: Int, prefs: SharedPreferences, say: (String) -> Unit, win: (
 @Composable
 fun ChoiceGrid(
     opts: List<Int>, wrong: Set<Int>, solved: Boolean, target: Int,
-    label: (Int) -> String, size: Int, onPick: (Int) -> Unit
+    label: (Int) -> String, size: Int, hint: Boolean = false, onPick: (Int) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         for (row in opts.chunked(2)) {
@@ -275,6 +275,7 @@ fun ChoiceGrid(
                     val bg = when {
                         solved && k == target -> Green
                         k in wrong -> Color(0xFFE57373)
+                        hint && k == target -> Color(0xFFBDEFD8)
                         else -> Color.White
                     }
                     Box(
@@ -283,7 +284,7 @@ fun ChoiceGrid(
                             .border(3.dp, Gold, RoundedCornerShape(28.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(label(k), fontSize = size.sp, fontWeight = FontWeight.Bold, color = if (bg == Color.White) Teal else Color.White)
+                        Text(label(k), fontSize = size.sp, fontWeight = FontWeight.Bold, color = if (bg == Color.White || bg == Color(0xFFBDEFD8)) Teal else Color.White)
                     }
                 }
             }
@@ -325,7 +326,7 @@ fun LetterReviewScreen(prefs: SharedPreferences, say: (String) -> Unit, win: () 
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("${round + 1} / $total", fontSize = 18.sp, color = Color.Gray)
+        Text("${round + 1} / $total", fontSize = 18.sp, color = Muted)
         ProgressBar(round.toFloat() / total, Blue)
         Pill(listenLabel()) { say("أَيْنَ حَرْفُ... ${letterName(target)}") }
         ChoiceGrid(opts, wrong, solved, target, label = { LETTERS[it].ch }, size = 52) { k ->
@@ -437,7 +438,7 @@ private fun StoryQuiz(s: Story, q: Int, say: (String) -> Unit, win: () -> Unit, 
             onNext()
         }
     }
-    Text("سؤال ${q + 1} من ${s.quiz.size}", fontSize = 16.sp, color = Color.Gray)
+    Text("سؤال ${q + 1} من ${s.quiz.size}", fontSize = 16.sp, color = Muted)
     Bouncy(s.emoji, 70)
     Text(item.text, fontSize = 25.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
     Pill(listenLabel()) { say(item.text) }
