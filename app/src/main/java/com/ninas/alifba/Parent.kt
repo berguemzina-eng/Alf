@@ -145,18 +145,18 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
                 Text("لا توجد حروف صعبة حتى الآن 👍", fontSize = 15.sp, color = Color.Gray)
             } else {
                 Text("حروف تحتاج مراجعة: " + weakList.joinToString("  ") { LETTERS[it].ch }, fontSize = 18.sp, color = Rose, fontWeight = FontWeight.Bold)
-                Text("زر «مراجعة الحروف» في رحلتي يسأل عنها أولًا.", fontSize = 14.sp, color = Color.Gray)
+                Text("زر «مراجعة الحروف» في رحلتي يسأل عنها أولًا.", fontSize = 15.sp, color = Color.Gray)
             }
         }
         SettingCard("🎙️ صوت حقيقي") {
-            Text("سجّل جمل التطبيق بصوتك ليسمعها طفلك بصوت أمه أو أبيه بدل الصوت الآلي.", fontSize = 14.sp, color = Color.Gray)
+            Text("سجّل جمل التطبيق بصوتك ليسمعها طفلك بصوت أمه أو أبيه بدل الصوت الآلي.", fontSize = 15.sp, color = Color.Gray)
             Pill("🎙️ سجّل صوتك (${VoiceBank.recCount})", Rose) { onRecord() }
         }
         SettingCard("📊 نَشَاطُ آخِرِ ٧ أَيَّام (نُجُوم)") {
             Row(Modifier.fillMaxWidth().height(130.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                 for (k in days.indices) {
                     Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-                        Text("${vals[k]}", fontSize = 14.sp, color = Color.Gray)
+                        Text("${vals[k]}", fontSize = 15.sp, color = Color.Gray)
                         Box(
                             Modifier.fillMaxWidth().height((8 + 70 * vals[k] / maxV).dp)
                                 .clip(RoundedCornerShape(8.dp)).background(if (days[k] == today) Orange else Teal)
@@ -205,7 +205,7 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
                     }
                 }
             }
-            Text("لَا يَظْهَرُ التَّذْكِيرُ إِنْ فَتَحَ الطِّفْلُ التَّطْبِيقَ فِي ذَلِكَ اليَوْم.", fontSize = 14.sp, color = Color.Gray)
+            Text("لَا يَظْهَرُ التَّذْكِيرُ إِنْ فَتَحَ الطِّفْلُ التَّطْبِيقَ فِي ذَلِكَ اليَوْم.", fontSize = 15.sp, color = Color.Gray)
         }
         var lim by remember { mutableIntStateOf(ScreenTime.limitMin(ctx)) }
         SettingCard("⏱️ وَقْتُ اللَّعِبِ اليَوْمِيّ") {
@@ -219,8 +219,8 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
                     Choice(label, lim == m) { ScreenTime.setLimit(ctx, m); lim = m }
                 }
             }
-            Text("اسْتَخْدَمَ التَّطْبِيقَ اليَوْمَ: ${ScreenTime.usedSec(prefs) / 60} دَقِيقَة", fontSize = 14.sp, color = Plum)
-            Text("عِنْدَ انْتِهَاءِ الوَقْتِ تَظْهَرُ شَاشَةُ رَاحَةٍ، وَيُمْكِنُ لِلْوَالِدَيْنِ زِيَادَةُ ١٥ دَقِيقَةً بِالرَّمْزِ السِّرِّيّ.", fontSize = 14.sp, color = Color.Gray)
+            Text("اسْتَخْدَمَ التَّطْبِيقَ اليَوْمَ: ${ScreenTime.usedSec(prefs) / 60} دَقِيقَة", fontSize = 15.sp, color = Plum)
+            Text("عِنْدَ انْتِهَاءِ الوَقْتِ تَظْهَرُ شَاشَةُ رَاحَةٍ، وَيُمْكِنُ لِلْوَالِدَيْنِ زِيَادَةُ ١٥ دَقِيقَةً بِالرَّمْزِ السِّرِّيّ.", fontSize = 15.sp, color = Color.Gray)
         }
         var names by remember { mutableStateOf(Profiles.names(ctx)) }
         var newName by remember { mutableStateOf("") }
@@ -248,7 +248,7 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
         }
         var code by remember { mutableStateOf("") }
         SettingCard("💾 نُسْخَةٌ احْتِيَاطِيَّة") {
-            Text("احْفَظْ تَقَدُّمَ الطِّفْلِ الحَالِيِّ وَأَرْسِلْهُ لِنَفْسِكَ، وَاسْتَرْجِعْهُ عِنْدَ تَغْيِيرِ الهَاتِف.", fontSize = 14.sp, color = Color.Gray)
+            Text("احْفَظْ تَقَدُّمَ الطِّفْلِ الحَالِيِّ وَأَرْسِلْهُ لِنَفْسِكَ، وَاسْتَرْجِعْهُ عِنْدَ تَغْيِيرِ الهَاتِف.", fontSize = 15.sp, color = Color.Gray)
             Pill("📤 شَارِكِ النُّسْخَة", Blue) {
                 val i = Intent(Intent.ACTION_SEND)
                 i.type = "text/plain"
