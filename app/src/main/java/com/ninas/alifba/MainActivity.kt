@@ -415,7 +415,8 @@ class MainActivity : ComponentActivity() {
 
 // شاشات ثيم «سَماء» الليلية (تصفّح ومكافآت؛ شاشات القراءة تبقى فاتحة)
 private fun isNightScreen(s: Screen): Boolean =
-    s is Screen.Home || s is Screen.Games || s is Screen.Achievements || s is Screen.Stickers
+    s is Screen.Home || s is Screen.Games || s is Screen.Achievements || s is Screen.Stickers ||
+        s is Screen.Cards || s is Screen.Quran || s is Screen.Words || s is Screen.Journey || s is Screen.Track
 
 @Composable
 fun App(say: (String) -> Unit, prefs: SharedPreferences) {
