@@ -92,14 +92,14 @@ fun SurahScreen(i: Int, say: (String) -> Unit, prefs: SharedPreferences, memoriz
         }
         var rep by remember { mutableIntStateOf(1) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-            Text("🔁 تَكْرَارُ الآيَة:", fontSize = 15.sp, color = Plum)
+            Text("🔁 تَكْرَارُ الآيَة:", fontSize = 17.sp, color = Plum)
             for (n in listOf(1, 3, 5, 10)) {
                 Box(
                     Modifier.clip(RoundedCornerShape(16.dp)).background(if (rep == n) Teal else Color.White)
-                        .bounceClick { rep = n }.padding(horizontal = 14.dp, vertical = 6.dp),
+                        .bounceClick { rep = n }.padding(horizontal = 14.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("×$n", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (rep == n) Color.White else Plum)
+                    Text("×$n", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (rep == n) Color.White else Plum)
                 }
             }
         }
@@ -118,7 +118,7 @@ fun SurahScreen(i: Int, say: (String) -> Unit, prefs: SharedPreferences, memoriz
                         val words = ayah.split(" ").filter { it.isNotBlank() }
                         val txt = buildAnnotatedString {
                             words.forEachIndexed { k, w ->
-                                withStyle(SpanStyle(color = if (k <= Audio.nowWord) Rose else Plum, fontWeight = if (k == Audio.nowWord) FontWeight.Bold else FontWeight.Normal)) { append(w) }
+                                withStyle(SpanStyle(color = if (k <= Audio.nowWord) Color(0xFFD6336C) else Plum, fontWeight = if (k == Audio.nowWord) FontWeight.Bold else FontWeight.Normal)) { append(w) }
                                 if (k < words.size - 1) append(" ")
                             }
                         }
@@ -128,8 +128,10 @@ fun SurahScreen(i: Int, say: (String) -> Unit, prefs: SharedPreferences, memoriz
                     }
                 }
             }
+            item {
+                Text("💡 اسمع القراءة الصحيحة من والديك أو من قارئ ماهر؛ صوت الهاتف للمساعدة فقط.", Modifier.fillMaxWidth().padding(vertical = 8.dp), fontSize = 14.sp, color = Color.Gray, textAlign = TextAlign.Center)
+            }
         }
-        Text("💡 اسمع القراءة الصحيحة من والديك أو من قارئ ماهر؛ صوت الهاتف للمساعدة فقط.", Modifier.fillMaxWidth(), fontSize = 14.sp, color = Color.Gray, textAlign = TextAlign.Center)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             Pill("▶ السورة") { Audio.playSurah(i) }
             Pill("⬇️ تحميل", Blue) {
@@ -194,7 +196,7 @@ fun StepListen(ayah: String, say: (String) -> Unit, next: () -> Unit) {
     LaunchedEffect(ayah) { Audio.playCurrent(ayah) }
     AyahCard(ayah)
     Spacer(Modifier.height(12.dp))
-    Text("استمع جيدًا إلى الآية", fontSize = 18.sp, color = Plum)
+    Text("استمع جيدًا إلى الآية", fontSize = 22.sp, color = Plum)
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Pill(listenLabel()) { Audio.playCurrent(ayah) }
@@ -207,7 +209,7 @@ fun StepRepeat(ayah: String, say: (String) -> Unit, next: () -> Unit) {
     var reps by remember { mutableIntStateOf(0) }
     AyahCard(ayah)
     Spacer(Modifier.height(12.dp))
-    Text("استمع ثم ردّد الآية بصوتك ٣ مرات", fontSize = 18.sp, color = Plum, textAlign = TextAlign.Center)
+    Text("استمع ثم ردّد الآية بصوتك ٣ مرات", fontSize = 22.sp, color = Plum, textAlign = TextAlign.Center)
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Pill(listenLabel()) { Audio.playCurrent(ayah) }
@@ -228,7 +230,7 @@ fun StepHide(ayah: String, say: (String) -> Unit, next: () -> Unit) {
     val words = wordsOf(ayah)
     var level by remember { mutableIntStateOf(1) }
     var revealed by remember { mutableStateOf(setOf<Int>()) }
-    Text("المستوى $level من ٣ — اضغط على المربع لتتذكر الكلمة", fontSize = 17.sp, color = Plum, textAlign = TextAlign.Center)
+    Text("المستوى $level من ٣ — اضغط على المربع لتتذكر الكلمة", fontSize = 20.sp, color = Plum, textAlign = TextAlign.Center)
     Spacer(Modifier.height(10.dp))
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color.White).border(3.dp, Gold, RoundedCornerShape(28.dp)).padding(16.dp), contentAlignment = Alignment.Center) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -254,19 +256,22 @@ fun StepOrder(ayah: String, say: (String) -> Unit, win: () -> Unit, next: () -> 
     val words = partsOf(ayah)
     val order = remember { words.indices.shuffled() }
     var used by remember { mutableStateOf(listOf<Int>()) }
+    var misses by remember { mutableIntStateOf(0) }
     val complete = used.size == words.size
-    Text("رتّب الكلمات بالترتيب الصحيح", fontSize = 18.sp, color = Plum)
+    Text("رتّب الكلمات بالترتيب الصحيح", fontSize = 22.sp, color = Plum)
     Spacer(Modifier.height(10.dp))
     AyahCard(if (used.isEmpty()) "…" else used.joinToString(" ") { words[order[it]] })
     Spacer(Modifier.height(12.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         order.indices.forEach { p ->
             if (p !in used) {
-                WordChip(words[order[p]], Color(0xFFF3EAF7)) {
+                val isNext = !complete && words[order[p]] == words[used.size]
+                WordChip(words[order[p]], if (misses >= 2 && isNext) Color(0xFFBDEFD8) else Color(0xFFF3EAF7)) {
                     if (!complete && words[order[p]] == words[used.size]) {
                         used = used + p
                         if (used.size == words.size) { win(); Audio.playCurrent(ayah) }
                     } else if (!complete) {
+                        misses += 1
                         say(retry())
                     }
                 }
@@ -280,7 +285,7 @@ fun StepOrder(ayah: String, say: (String) -> Unit, win: () -> Unit, next: () -> 
 @Composable
 fun StepConfirm(ayah: String, say: (String) -> Unit, again: () -> Unit, done: () -> Unit) {
     var peek by remember { mutableStateOf(false) }
-    Text("أَغْمِضْ عَيْنَيْكَ وَقُلِ الآيَةَ مِنْ ذَاكِرَتِكَ", fontSize = 20.sp, color = Plum, textAlign = TextAlign.Center)
+    Text("أَغْمِضْ عَيْنَيْكَ وَقُلِ الآيَةَ مِنْ ذَاكِرَتِكَ", fontSize = 22.sp, color = Plum, textAlign = TextAlign.Center)
     Spacer(Modifier.height(10.dp))
     AyahCard(if (peek) ayah else "؟؟؟")
     Spacer(Modifier.height(12.dp))
