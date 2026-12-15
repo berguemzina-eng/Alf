@@ -41,6 +41,7 @@ val Blue = Color(0xFF5C8BD6)      // أزرق لطيف
 val DarkGold = Color(0xFFC98A1E)
 val Brown = Color(0xFF9A6A48)
 val Slate = Color(0xFF8B7FA3)     // رمادي ليلكي للنص الثانوي
+val Muted = Color(0xFF6B5E85)     // نص ثانوي أغمق وأوضح من الرمادي العادي
 
 // الإعدادات المشتركة (تُحفظ في SharedPreferences عبر Audio.save)
 object Cfg {
