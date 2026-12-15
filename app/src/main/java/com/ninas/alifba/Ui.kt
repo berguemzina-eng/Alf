@@ -77,13 +77,16 @@ fun listenLabel(): String = if (Cfg.girl) "🔊 اسمعي" else "🔊 استم�
 // صورة كبيرة تنبض بلطف
 @Composable
 fun Bouncy(emoji: String, size: Int) {
-    val t = rememberInfiniteTransition(label = "bounce")
-    val s by t.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
-        label = "scale"
-    )
+    val s = if (UiPrefs.reduceMotion) 1f else {
+        val t = rememberInfiniteTransition(label = "bounce")
+        val v by t.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.08f,
+            animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+            label = "scale"
+        )
+        v
+    }
     Text(emoji, Modifier.scale(s), fontSize = size.sp)
 }
 
@@ -92,7 +95,7 @@ fun Bouncy(emoji: String, size: Int) {
 fun Confetti(trigger: Int) {
     val progress = remember { Animatable(1f) }
     LaunchedEffect(trigger) {
-        if (trigger > 0) {
+        if (trigger > 0 && !UiPrefs.reduceMotion) {
             progress.snapTo(0f)
             progress.animateTo(1f, tween(2200, easing = LinearEasing))
         }
