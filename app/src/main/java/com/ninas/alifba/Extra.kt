@@ -2,7 +2,6 @@ package com.ninas.alifba
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -110,7 +109,7 @@ private fun TextQuiz(say: (String) -> Unit, win: () -> Unit, make: () -> TQ) {
                 Modifier.fillMaxWidth(0.9f).height(70.dp).alpha(if (o in wrong) 0.25f else 1f)
                     .clip(RoundedCornerShape(24.dp)).background(OPT_COLORS[k % OPT_COLORS.size])
                     .border(if (hint) 7.dp else 0.dp, Green, RoundedCornerShape(24.dp))
-                    .clickable {
+                    .focusClick {
                         if (o == q.answer) {
                             win(); say("$o. ${praise()}"); round += 1
                         } else {
@@ -207,7 +206,7 @@ fun RiddleGameScreen(say: (String) -> Unit, win: () -> Unit) {
                     Modifier.weight(1f).aspectRatio(1f).alpha(if (w.emoji in wrong) 0.25f else 1f)
                         .clip(RoundedCornerShape(24.dp)).background(Color.White)
                         .border(if (wrong.size >= 2 && w === game.second) 7.dp else 2.dp, if (wrong.size >= 2 && w === game.second) Green else Gold, RoundedCornerShape(24.dp))
-                        .clickable {
+                        .focusClick {
                             if (w === game.second) {
                                 win(); say("${w.name}. ${praise()}"); round += 1
                             } else {
@@ -255,7 +254,7 @@ fun DailySurprise(say: (String) -> Unit) {
     val isRiddle = idx >= FACTS.size
     Column(
         Modifier.fillMaxWidth().glass(20.dp, Color(0xFFE7F6EF))
-            .clickable {
+            .focusClick {
                 if (isRiddle) {
                     val (q, w) = riddles[idx - FACTS.size]
                     if (!shown) { shown = true; say("${q}... ${w.name}") } else say(q)
