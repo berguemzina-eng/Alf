@@ -101,6 +101,7 @@ sealed interface Screen {
     data object MissingLetter : Screen
     data object DayGame : Screen
     data object FeelGame : Screen
+    data object FiqhGame : Screen
     data object RiddleGame : Screen
     data object Dictation : Screen
     data object FinalQuiz : Screen
@@ -467,7 +468,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.Surah -> Screen.Quran
             is Screen.Memorize -> Screen.Surah(s.i)
             is Screen.SurahQuiz -> Screen.Surah(s.i)
-            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz, is Screen.MathGame, is Screen.WriteWord, is Screen.WordBuilder, is Screen.ReadPick, is Screen.MemoryMatch, is Screen.TraceWord, is Screen.TraceNum, is Screen.TraceHaraka, is Screen.MissingLetter, is Screen.Dictation, is Screen.DayGame, is Screen.FeelGame, is Screen.RiddleGame -> Screen.Games
+            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz, is Screen.MathGame, is Screen.WriteWord, is Screen.WordBuilder, is Screen.ReadPick, is Screen.MemoryMatch, is Screen.TraceWord, is Screen.TraceNum, is Screen.TraceHaraka, is Screen.MissingLetter, is Screen.Dictation, is Screen.DayGame, is Screen.FeelGame, is Screen.FiqhGame, is Screen.RiddleGame -> Screen.Games
             else -> Screen.Home
         }
     }
@@ -564,6 +565,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
         is Screen.MissingLetter -> "الحرف الناقص"
         is Screen.DayGame -> "الأيام والفصول"
         is Screen.FeelGame -> "مشاعري"
+        is Screen.FiqhGame -> "اختبار الفقه"
         is Screen.RiddleGame -> "ألغاز"
         is Screen.Dictation -> "الإملاء"
         is Screen.FinalQuiz -> "الاختبار الشامل"
@@ -640,6 +642,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.MissingLetter -> MissingLetterScreen(say, win)
             is Screen.DayGame -> DayGameScreen(say, win)
             is Screen.FeelGame -> FeelGameScreen(say, win)
+            is Screen.FiqhGame -> FiqhGameScreen(say, win)
             is Screen.RiddleGame -> RiddleGameScreen(say, win)
             is Screen.Dictation -> DictationScreen(say, win)
             is Screen.FinalQuiz -> FinalQuizScreen(prefs, say, win)
@@ -712,7 +715,12 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("💧", "فِقْهُ الطَّهَارَة", Color(0xFF2D9CDB), Screen.Cards(15)),
             HomeTile("🕌", "فِقْهُ الصَّلَاة", Color(0xFF16627A), Screen.Cards(16)),
             HomeTile("🌙", "الصِّيَامُ وَالزَّكَاةُ وَالحَجّ", Color(0xFF8E44AD), Screen.Cards(17)),
-            HomeTile("🌸", "آدَابٌ وَأَحْكَام", Color(0xFFD35400), Screen.Cards(18))
+            HomeTile("🌸", "آدَابٌ وَأَحْكَام", Color(0xFFD35400), Screen.Cards(18)),
+            HomeTile("🚿", "فِقْهُ الغُسْل", Color(0xFF1ABC9C), Screen.Cards(19)),
+            HomeTile("🕊️", "أَحْكَامُ الجَنَائِز", Color(0xFF5D6D7E), Screen.Cards(20)),
+            HomeTile("🎉", "أَحْكَامُ العِيدَيْن", Color(0xFFE67E22), Screen.Cards(21)),
+            HomeTile("🛒", "المُعَامَلَات", Color(0xFF27AE60), Screen.Cards(22)),
+            HomeTile("🧠", "اِخْتِبَارُ الفِقْه", Color(0xFF9B59B6), Screen.FiqhGame)
         )),
         HomeSection("🔤 أَتَعَلَّم", listOf(
             HomeTile("🔤", "الحُرُوف", Rose, Screen.Letters),
