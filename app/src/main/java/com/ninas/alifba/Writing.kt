@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
@@ -83,6 +85,10 @@ fun TracePad(text: String, onProgress: (Float) -> Unit, onDone: () -> Unit) {
     var lines by remember(guide) { mutableStateOf(listOf<Line>()) }
     var fired by remember(guide) { mutableStateOf(false) }
     val r2 = 34f * 34f
+    var padFocused by remember { mutableStateOf(false) }
+    var pen by remember { mutableStateOf(false) }
+    var penDown by remember { mutableStateOf(false) }
+    var cur by remember { mutableStateOf<Offset?>(null) }
 
     fun mark(p: Offset) {
         var added = 0
@@ -106,8 +112,25 @@ fun TracePad(text: String, onProgress: (Float) -> Unit, onDone: () -> Unit) {
         }
     }
 
+    Box(Modifier.fillMaxSize()) {
     Canvas(
-        Modifier.fillMaxSize().onSizeChanged { box = it }.pointerInput(guide) {
+        Modifier.fillMaxSize().onSizeChanged { box = it }
+            .penKeys(pen, onToggle = { pen = !pen; penDown = false }) { dx, dy ->
+                val c0 = cur ?: Offset(box.width / 2f, box.height / 2f)
+                val c = Offset((c0.x + dx).coerceIn(0f, box.width.toFloat()), (c0.y + dy).coerceIn(0f, box.height.toFloat()))
+                if (!penDown || lines.isEmpty()) {
+                    lines = lines + Line(listOf(c), Rose)
+                    penDown = true
+                } else {
+                    val l = lines.last()
+                    lines = lines.dropLast(1) + Line(l.pts + c, l.color)
+                }
+                cur = c
+                mark(c)
+            }
+            .onFocusChanged { padFocused = it.isFocused; if (!it.isFocused) pen = false }
+            .focusable()
+            .pointerInput(guide) {
             detectDragGestures(
                 onDragStart = { o ->
                     lines = lines + Line(listOf(o), Rose)
@@ -139,6 +162,19 @@ fun TracePad(text: String, onProgress: (Float) -> Unit, onDone: () -> Unit) {
                 drawPath(path, l.color, style = Stroke(width = 28f, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
+        if (padFocused) drawRect(Gold, style = Stroke(6f))
+        if (pen) {
+            val cc = cur ?: Offset(size.width / 2f, size.height / 2f)
+            drawCircle(Color.White, 20f, cc)
+            drawCircle(Gold, 20f, cc, style = Stroke(5f))
+        }
+    }
+    if (UiPrefs.tv) {
+        Text(
+            if (pen) "الأسهم تكتب، وزر OK يوقف القلم" else "اضغط OK ثم حرّك الأسهم لتكتب",
+            Modifier.align(Alignment.BottomCenter).padding(8.dp), fontSize = 16.sp, color = Muted, textAlign = TextAlign.Center
+        )
+    }
     }
 }
 
