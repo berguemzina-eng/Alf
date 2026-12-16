@@ -2,7 +2,6 @@ package com.ninas.alifba
 
 import android.content.SharedPreferences
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -326,7 +325,7 @@ fun AchievementsScreen(prefs: SharedPreferences, stars: Int) {
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
                             .background(if (sel == iv.index) Color(0xFFFFE08A) else Color.White)
-                            .clickable(enabled = open) { sel = iv.index; prefs.edit().putInt("avatar", iv.index).apply() }
+                            .focusClick(enabled = open) { sel = iv.index; prefs.edit().putInt("avatar", iv.index).apply() }
                             .padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -385,7 +384,7 @@ fun ReviewScreen(prefs: SharedPreferences, open: (Int) -> Unit) {
                 val s = SURAHS[i]
                 Row(
                     Modifier.fillMaxWidth().glass(22.dp)
-                        .clickable { open(i) }.padding(horizontal = 16.dp, vertical = 14.dp),
+                        .focusClick { open(i) }.padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text("🔁", fontSize = 28.sp)
@@ -414,7 +413,7 @@ fun HabitsScreen(prefs: SharedPreferences, win: () -> Unit) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
                     .background(if (ok) Color(0xFFDFF3E4) else Color.White)
-                    .clickable {
+                    .focusClick {
                         if (!ok) {
                             done = Progress.markHabit(prefs, idx)
                             win()
