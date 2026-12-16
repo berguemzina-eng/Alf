@@ -160,18 +160,16 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
             }
             Text("الهَدَفُ الحَالِيّ: ${Progress.DAILY_GOAL}", fontSize = 15.sp, color = Color.Gray)
         }
-        SettingCard("🧸 وَضْعُ صَغِيرَتِي") {
-            Text("لِلْبِنْتِ الصَّغِيرَةِ (٥ سَنَوَات): شَاشَةٌ رَئِيسِيَّةٌ بِأَزْرَارٍ كَبِيرَةٍ وَأَقْسَامٍ بَسِيطَةٍ فَقَط. لَا يُحْذَفُ شَيْء، وَتَرْجِعُ كُلُّ الأَقْسَامِ بِالضَّغْطِ عَلَى «كُلُّ الأَقْسَام».", fontSize = 15.sp, color = Color.Gray)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill("🧸 صَغِيرَتِي", if (UiPrefs.little) Teal else Slate) {
-                    UiPrefs.little = true
-                    prefs.edit().putBoolean("little", true).apply()
-                }
-                Pill("📚 كُلُّ الأَقْسَام", if (!UiPrefs.little) Teal else Slate) {
-                    UiPrefs.little = false
-                    prefs.edit().putBoolean("little", false).apply()
+        SettingCard("🧸 عُمْرُ الطِّفْل") {
+            Text("يَكْبُرُ المُحْتَوَى مَعَ الطِّفْلِ تِلْقَائِيًّا كُلَّ سَنَة. حَتَّى ٥ سَنَوَات: أَقْسَامٌ بَسِيطَةٌ بِأَزْرَارٍ كَبِيرَة. ٦: يُضَافُ التَّعَلُّمُ وَالدِّين. ٧: تُضَافُ القِصَص. ٨ فَأَكْثَر: كُلُّ شَيْءٍ مَعَ الفِقْه. لَا يُحْذَفُ شَيْء.", fontSize = 15.sp, color = Color.Gray)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for ((lab, a) in listOf("٤" to 4, "٥" to 5, "٦" to 6, "٧" to 7, "٨+" to 8)) {
+                    val on = if (a == 4) Age.value in 1..4 else if (a == 8) Age.value >= 8 else Age.value == a
+                    Pill(lab, if (on) Teal else Slate) { Age.set(prefs, a) }
                 }
             }
+            Pill("📚 كُلُّ الأَقْسَام", if (Age.value == 0) Teal else Slate) { Age.set(prefs, 0) }
+            Text(if (Age.value == 0) "العُمْرُ: غَيْرُ مُحَدَّد" else "العُمْرُ الحَالِيّ: ${Age.value}", fontSize = 15.sp, color = Color.Gray)
         }
         SettingCard("📤 تَقْرِيرُ الأُسْبُوع") {
             Text("أَرْسِلْ مُلَخَّصَ هَذَا الأُسْبُوعِ بِرِسَالَةٍ لِنَفْسِكَ أَوْ لِلْعَائِلَة.", fontSize = 15.sp, color = Color.Gray)
