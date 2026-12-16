@@ -191,7 +191,7 @@ fun LessonScreen(i: Int, prefs: SharedPreferences, say: (String) -> Unit, win: (
             1 -> {
                 ProgressBar((progress / TRACE_PASS).coerceIn(0f, 1f), Green)
                 Box(
-                    Modifier.fillMaxWidth(0.92f).aspectRatio(1f).clip(RoundedCornerShape(32.dp)).background(Color.White).border(4.dp, Gold, RoundedCornerShape(32.dp)),
+                    Modifier.padSquare().clip(RoundedCornerShape(32.dp)).background(Color.White).border(4.dp, Gold, RoundedCornerShape(32.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     key(clear) {
