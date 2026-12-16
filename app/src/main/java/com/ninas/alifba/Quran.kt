@@ -38,7 +38,7 @@ fun memPut(prefs: SharedPreferences, s: Int, set: Set<Int>) {
 
 fun wordsOf(ayah: String): List<String> = ayah.split(" ").filter { it.isNotEmpty() }
 
-// الآيات الطويلة (مثل آية الكرسي) تُرتَّب على شكل مقاطع من ٤ كلمات
+// الآيات الطويلة (مثل آية الكرسي) تُرتَّب على شكل مقاطع من 4 كلمات
 fun partsOf(ayah: String): List<String> {
     val w = wordsOf(ayah)
     return if (w.size <= 10) w else w.chunked(4).map { it.joinToString(" ") }
@@ -184,7 +184,7 @@ fun SurahScreen(i: Int, say: (String) -> Unit, prefs: SharedPreferences, memoriz
     }
 }
 
-// ---- طريقة الحفظ: ٥ خطوات لكل آية ----
+// ---- طريقة الحفظ: 5 خطوات لكل آية ----
 @Composable
 fun AyahCard(text: String) {
     Box(
@@ -220,7 +220,7 @@ fun StepRepeat(ayah: String, say: (String) -> Unit, next: () -> Unit) {
     var reps by remember { mutableIntStateOf(0) }
     AyahCard(ayah)
     Spacer(Modifier.height(12.dp))
-    Text("استمع ثم ردّد الآية بصوتك ٣ مرات", fontSize = 22.sp, color = Plum, textAlign = TextAlign.Center)
+    Text("استمع ثم ردّد الآية بصوتك 3 مرات", fontSize = 22.sp, color = Plum, textAlign = TextAlign.Center)
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Pill(listenLabel()) { Audio.playCurrent(ayah) }
@@ -228,7 +228,7 @@ fun StepRepeat(ayah: String, say: (String) -> Unit, next: () -> Unit) {
     }
 }
 
-// إخفاء تدريجي للكلمات: المستوى ١ يخفي كلمة من كل ثلاث، ٢ يخفي اثنتين، ٣ يخفي الكل
+// إخفاء تدريجي للكلمات: المستوى 1 يخفي كلمة من كل ثلاث، 2 يخفي اثنتين، 3 يخفي الكل
 fun isHidden(idx: Int, n: Int, level: Int): Boolean = when (level) {
     1 -> if (n < 3) idx == n - 1 else idx % 3 == 2
     2 -> if (n <= 2) true else idx % 3 != 0
@@ -241,7 +241,7 @@ fun StepHide(ayah: String, say: (String) -> Unit, next: () -> Unit) {
     val words = wordsOf(ayah)
     var level by remember { mutableIntStateOf(1) }
     var revealed by remember { mutableStateOf(setOf<Int>()) }
-    Text("المستوى $level من ٣ — اضغط على المربع لتتذكر الكلمة", fontSize = 20.sp, color = Plum, textAlign = TextAlign.Center)
+    Text("المستوى $level من 3 — اضغط على المربع لتتذكر الكلمة", fontSize = 20.sp, color = Plum, textAlign = TextAlign.Center)
     Spacer(Modifier.height(10.dp))
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color.White).border(3.dp, Gold, RoundedCornerShape(28.dp)).padding(16.dp), contentAlignment = Alignment.Center) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -318,7 +318,7 @@ fun MemorizeScreen(i: Int, say: (String) -> Unit, prefs: SharedPreferences, win:
     var step by remember { mutableIntStateOf(0) }
     Audio.curSurah = i
     Audio.curAyah = a
-    val titles = listOf("١ • استمع", "٢ • ردّد", "٣ • تذكّر", "٤ • رتّب", "٥ • احفظ")
+    val titles = listOf("1 • استمع", "2 • ردّد", "3 • تذكّر", "4 • رتّب", "5 • احفظ")
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         if (showDone) {
