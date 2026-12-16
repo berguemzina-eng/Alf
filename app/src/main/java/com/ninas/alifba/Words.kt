@@ -2,7 +2,6 @@ package com.ninas.alifba
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -94,7 +93,7 @@ fun WordViewerScreen(c: Int, say: (String) -> Unit, win: () -> Unit) {
         Text("${i + 1} / ${cat.words.size}", fontSize = 16.sp, color = Color.Gray)
         Box(
             Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(36.dp)).background(Color.White)
-                .border(4.dp, Gold, RoundedCornerShape(36.dp)).clickable { say(w.name) },
+                .border(4.dp, Gold, RoundedCornerShape(36.dp)).focusClick { say(w.name) },
             contentAlignment = Alignment.Center
         ) {
             Bouncy(w.emoji, 190)
@@ -131,7 +130,7 @@ fun WordQuizScreen(say: (String) -> Unit, win: () -> Unit) {
                 Modifier.fillMaxWidth().weight(1f).alpha(if (w.emoji in wrong) 0.25f else 1f)
                     .clip(RoundedCornerShape(28.dp)).background(Color.White)
                     .border(if (wrong.size >= 2 && w.emoji == target.emoji) 7.dp else 3.dp, if (wrong.size >= 2 && w.emoji == target.emoji) Green else Gold, RoundedCornerShape(28.dp))
-                    .clickable {
+                    .focusClick {
                         if (w.emoji == target.emoji) {
                             win(); say("${target.name}. ${praise()}"); round += 1
                         } else {
