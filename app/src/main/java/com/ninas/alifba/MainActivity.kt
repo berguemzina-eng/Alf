@@ -99,6 +99,9 @@ sealed interface Screen {
     data object TraceNum : Screen
     data object TraceHaraka : Screen
     data object MissingLetter : Screen
+    data object DayGame : Screen
+    data object FeelGame : Screen
+    data object RiddleGame : Screen
     data object Dictation : Screen
     data object FinalQuiz : Screen
     data class Cards(val deck: Int) : Screen
@@ -463,7 +466,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.Surah -> Screen.Quran
             is Screen.Memorize -> Screen.Surah(s.i)
             is Screen.SurahQuiz -> Screen.Surah(s.i)
-            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz, is Screen.MathGame, is Screen.WriteWord, is Screen.WordBuilder, is Screen.ReadPick, is Screen.MemoryMatch, is Screen.TraceWord, is Screen.TraceNum, is Screen.TraceHaraka, is Screen.MissingLetter, is Screen.Dictation -> Screen.Games
+            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz, is Screen.MathGame, is Screen.WriteWord, is Screen.WordBuilder, is Screen.ReadPick, is Screen.MemoryMatch, is Screen.TraceWord, is Screen.TraceNum, is Screen.TraceHaraka, is Screen.MissingLetter, is Screen.Dictation, is Screen.DayGame, is Screen.FeelGame, is Screen.RiddleGame -> Screen.Games
             else -> Screen.Home
         }
     }
@@ -558,6 +561,9 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
         is Screen.TraceNum -> "تتبّع الرقم"
         is Screen.TraceHaraka -> "الحرف بحركته"
         is Screen.MissingLetter -> "الحرف الناقص"
+        is Screen.DayGame -> "الأيام والفصول"
+        is Screen.FeelGame -> "مشاعري"
+        is Screen.RiddleGame -> "ألغاز"
         is Screen.Dictation -> "الإملاء"
         is Screen.FinalQuiz -> "الاختبار الشامل"
         is Screen.Cards -> DECKS[s.deck].title
@@ -631,6 +637,9 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.TraceNum -> TraceNumberScreen(say, win)
             is Screen.TraceHaraka -> TraceHarakaScreen(say, win)
             is Screen.MissingLetter -> MissingLetterScreen(say, win)
+            is Screen.DayGame -> DayGameScreen(say, win)
+            is Screen.FeelGame -> FeelGameScreen(say, win)
+            is Screen.RiddleGame -> RiddleGameScreen(say, win)
             is Screen.Dictation -> DictationScreen(say, win)
             is Screen.FinalQuiz -> FinalQuizScreen(prefs, say, win)
             is Screen.Cards -> CardsScreen(s.deck) { screen = Screen.Card(s.deck, it) }
@@ -694,14 +703,18 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("📿", "الأَذْكَار", Color(0xFF1F7A8C), Screen.Cards(6)),
             HomeTile("🌸", "أَخْلَاقِي", Rose, Screen.Cards(7)),
             HomeTile("⭐", "قِصَصُ الصَّحَابَة", Color(0xFFB86B00), Screen.Cards(8)),
-            HomeTile("🌙", "السِّيرَةُ النَّبَوِيَّة", Color(0xFF16627A), Screen.Cards(9))
+            HomeTile("🌙", "السِّيرَةُ النَّبَوِيَّة", Color(0xFF16627A), Screen.Cards(9)),
+            HomeTile("🛌", "قِصَصُ النَّوْم", Color(0xFF3F3D8F), Screen.Cards(13))
         )),
         HomeSection("🔤 أَتَعَلَّم", listOf(
             HomeTile("🔤", "الحُرُوف", Rose, Screen.Letters),
             HomeTile("🔢", "الأَرْقَام", Orange, Screen.Numbers),
             HomeTile("🐰", "عَالَمُ الكَلِمَات", Green, Screen.Words),
             HomeTile("🔡", "الحَرَكَات", Color(0xFF6C5CE7), Screen.Harakat),
-            HomeTile("✏️", "الرَّسْم", Brown, Screen.Draw)
+            HomeTile("✏️", "الرَّسْم", Brown, Screen.Draw),
+            HomeTile("📅", "الأَيَّامُ وَالفُصُول", Color(0xFF2D9CDB), Screen.Cards(10)),
+            HomeTile("🗓️", "الشُّهُور", Color(0xFF9B51E0), Screen.Cards(11)),
+            HomeTile("😊", "مَشَاعِرِي", Color(0xFFE67E22), Screen.Cards(12))
         )),
         HomeSection("🎮 أَلْعَبُ وَأَتَحَدَّى", listOf(
             HomeTile("🎮", "الأَلْعَاب", Blue, Screen.Games),
