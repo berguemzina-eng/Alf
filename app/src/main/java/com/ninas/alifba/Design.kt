@@ -26,7 +26,16 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -53,14 +62,33 @@ import kotlinx.coroutines.delay
 // نقر بارتداد نابضي (spring) مع اهتزاز خفيف
 fun Modifier.bounceClick(onClick: () -> Unit): Modifier = composed {
     var pressed by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
     val sc by animateFloatAsState(
-        targetValue = if (pressed) 0.93f else 1f,
+        targetValue = if (pressed) 0.93f else if (focused) 1.06f else 1f,
         animationSpec = spring(dampingRatio = 0.45f, stiffness = 500f),
         label = "press"
     )
     val haptic = LocalHapticFeedback.current
     val latest by rememberUpdatedState(onClick)
-    this.scale(sc).pointerInput(Unit) {
+    // دعم ريموت التلفاز: تركيز بالأسهم + حلقة ذهبية، والضغط على OK/Enter ينفّذ النقر
+    this.scale(sc)
+        .onKeyEvent { e ->
+            if (e.type == KeyEventType.KeyUp && (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter)) {
+                latest(); true
+            } else false
+        }
+        .onFocusChanged { focused = it.isFocused }
+        .focusable()
+        .drawWithContent {
+            drawContent()
+            if (focused) {
+                drawRoundRect(
+                    Gold, cornerRadius = CornerRadius(24.dp.toPx()),
+                    style = Stroke(width = 4.dp.toPx())
+                )
+            }
+        }
+        .pointerInput(Unit) {
         detectTapGestures(
             onPress = {
                 pressed = true
