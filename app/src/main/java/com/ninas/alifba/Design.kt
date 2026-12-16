@@ -292,6 +292,7 @@ object UiPrefs {
     var comfort by mutableStateOf(false)
     var bigText by mutableStateOf(false)
     var reduceMotion by mutableStateOf(false)
+    var little by mutableStateOf(false)
     var tv = false
     fun cols(n: Int): Int = if (tv) n * 2 else n
 }
