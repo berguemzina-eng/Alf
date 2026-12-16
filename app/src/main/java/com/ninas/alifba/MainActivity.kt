@@ -387,6 +387,7 @@ class MainActivity : ComponentActivity() {
         val appFont: FontFamily? = loadedFont
         UiPrefs.bigText = prefs.getBoolean("bigtext", false)
         UiPrefs.reduceMotion = prefs.getBoolean("reducemotion", false)
+        UiPrefs.little = prefs.getBoolean("little", false)
         Progress.DAILY_GOAL = prefs.getInt("daily_goal", 5).coerceIn(3, 12)
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -740,17 +741,31 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("🎁", "المُلْصَقَات", Color(0xFFD35400), Screen.Stickers)
         ))
     )
+    val little = UiPrefs.little
+    val cc = UiPrefs.cols(if (little) 2 else 3)
+    val littleSection = HomeSection("🧸 صَغِيرَتِي", listOf(
+        HomeTile("🔤", "الحُرُوف", Rose, Screen.Letters),
+        HomeTile("🔢", "الأَرْقَام", Orange, Screen.Numbers),
+        HomeTile("🐰", "عَالَمُ الكَلِمَات", Green, Screen.Words),
+        HomeTile("🤲", "الأَدْعِيَة", Color(0xFF2E7D6B), Screen.Cards(1)),
+        HomeTile("📖", "القُرْآنُ الكَرِيم", Teal, Screen.Quran),
+        HomeTile("✏️", "الرَّسْم", Brown, Screen.Draw),
+        HomeTile("😊", "مَشَاعِرِي", Color(0xFFE67E22), Screen.Cards(12)),
+        HomeTile("🎮", "الأَلْعَاب", Blue, Screen.Games),
+        HomeTile("🎁", "المُلْصَقَات", Color(0xFFD35400), Screen.Stickers)
+    ))
+    val shown = if (little) listOf(littleSection) else sections
     LaunchedEffect(Unit) {
         if (!greeted) { greeted = true; say("السَّلَامُ عَلَيْكُمْ. بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ") }
     }
     val last = prefs.getInt("last_surah", -1)
     val hadith = remember { HADITHS[java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) % HADITHS.size] }
     LazyVerticalGrid(
-        GridCells.Fixed(UiPrefs.cols(3)), Modifier.fillMaxSize(),
+        GridCells.Fixed(cc), Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 12.dp)
     ) {
-        item(span = { GridItemSpan(UiPrefs.cols(3)) }) {
+        item(span = { GridItemSpan(cc) }) {
             Box(
                 Modifier.fillMaxWidth()
                     .shadow(10.dp, RoundedCornerShape(22.dp), ambientColor = Teal.copy(alpha = 0.30f), spotColor = Teal.copy(alpha = 0.45f))
@@ -774,8 +789,8 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
                 }
             }
         }
-        item(span = { GridItemSpan(UiPrefs.cols(3)) }) { HomeStatus(prefs, stars) }
-        item(span = { GridItemSpan(UiPrefs.cols(3)) }) {
+        item(span = { GridItemSpan(cc) }) { HomeStatus(prefs, stars) }
+        item(span = { GridItemSpan(cc) }) {
             val jd = Journey.done(prefs)
             Row(
                 Modifier.fillMaxWidth().bounceClick { go(Screen.Journey) }
@@ -797,10 +812,10 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             }
         }
         if (last in SURAHS.indices) {
-            item(span = { GridItemSpan(UiPrefs.cols(3)) }) { ContinueCard(prefs, last) { go(Screen.Memorize(last)) } }
+            item(span = { GridItemSpan(cc) }) { ContinueCard(prefs, last) { go(Screen.Memorize(last)) } }
         }
-        item(span = { GridItemSpan(UiPrefs.cols(3)) }) { DailySurprise(say) }
-        item(span = { GridItemSpan(UiPrefs.cols(3)) }) {
+        if (!little) item(span = { GridItemSpan(cc) }) { DailySurprise(say) }
+        item(span = { GridItemSpan(cc) }) {
             Row(
                 Modifier.fillMaxWidth().glass(20.dp, Color(0xFFFFF0CC))
                     .clickable { say("قَالَ رَسُولُ اللَّهِ ﷺ: $hadith") }.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -814,8 +829,8 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             }
         }
         var n = 0
-        for (sec in sections) {
-            item(span = { GridItemSpan(UiPrefs.cols(3)) }) { SectionTitle(sec.title) }
+        for (sec in shown) {
+            item(span = { GridItemSpan(cc) }) { SectionTitle(sec.title) }
             sec.tiles.forEach { t ->
                 val idx = n
                 n += 1
@@ -823,7 +838,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
                     Tile(
                         t.emoji, t.label, t.color,
                         Modifier.aspectRatio(1f).appear(idx),
-                        chip = 46.dp, emojiSize = 26.sp, labelSize = 15.sp, radius = 20.dp
+                        chip = if (little) 68.dp else 46.dp, emojiSize = if (little) 40.sp else 26.sp, labelSize = if (little) 19.sp else 15.sp, radius = 20.dp
                     ) { say(t.label); go(t.to) }
                 }
             }
