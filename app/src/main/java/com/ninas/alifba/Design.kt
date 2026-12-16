@@ -59,6 +59,27 @@ import kotlinx.coroutines.delay
 
 // ================= نظام التصميم 2026 =================
 
+// قلم بالريموت: OK يشغّل/يوقف القلم، والأسهم تحرّكه وهو مشغَّل (وإلا تتنقّل بين العناصر)
+fun Modifier.penKeys(active: Boolean, onToggle: () -> Unit, onMove: (Float, Float) -> Unit): Modifier = this.onKeyEvent { e ->
+    val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+    val arrow = e.key == Key.DirectionLeft || e.key == Key.DirectionRight || e.key == Key.DirectionUp || e.key == Key.DirectionDown
+    if (ok) {
+        if (e.type == KeyEventType.KeyUp) onToggle()
+        true
+    } else if (active && arrow) {
+        if (e.type == KeyEventType.KeyDown) {
+            val st = 22f
+            when (e.key) {
+                Key.DirectionLeft -> onMove(-st, 0f)
+                Key.DirectionRight -> onMove(st, 0f)
+                Key.DirectionUp -> onMove(0f, -st)
+                else -> onMove(0f, st)
+            }
+        }
+        true
+    } else false
+}
+
 // نقر بارتداد نابضي (spring) مع اهتزاز خفيف
 fun Modifier.bounceClick(onClick: () -> Unit): Modifier = composed {
     var pressed by remember { mutableStateOf(false) }
@@ -264,6 +285,7 @@ object UiPrefs {
     var comfort by mutableStateOf(false)
     var bigText by mutableStateOf(false)
     var reduceMotion by mutableStateOf(false)
+    var tv = false
 }
 
 // شاشة البداية المتحركة
