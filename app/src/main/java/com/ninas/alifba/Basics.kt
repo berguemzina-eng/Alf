@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun LettersScreen(open: (Int) -> Unit) {
-    LazyVerticalGrid(GridCells.Fixed(4), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyVerticalGrid(GridCells.Fixed(UiPrefs.cols(4)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         itemsIndexed(LETTERS) { i, l ->
             Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(Color.White).clickable { open(i) }, contentAlignment = Alignment.Center) {
                 Text(l.ch, fontSize = 42.sp, fontWeight = FontWeight.Bold, color = Teal)
@@ -120,7 +120,7 @@ fun TraceScreen(i: Int, say: (String) -> Unit, win: () -> Unit, go: (Int) -> Uni
             ProgressBar((progress / TRACE_PASS).coerceIn(0f, 1f), Green)
         }
         Box(
-            Modifier.fillMaxWidth(0.92f).aspectRatio(1f).clip(RoundedCornerShape(32.dp)).background(Color.White).border(4.dp, Gold, RoundedCornerShape(32.dp)),
+            Modifier.padSquare().clip(RoundedCornerShape(32.dp)).background(Color.White).border(4.dp, Gold, RoundedCornerShape(32.dp)),
             contentAlignment = Alignment.Center
         ) {
             key(clear) {
