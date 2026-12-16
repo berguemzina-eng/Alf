@@ -3,7 +3,6 @@ package com.ninas.alifba
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -35,7 +34,7 @@ import androidx.compose.ui.unit.sp
 fun LettersScreen(open: (Int) -> Unit) {
     LazyVerticalGrid(GridCells.Fixed(UiPrefs.cols(4)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         itemsIndexed(LETTERS) { i, l ->
-            Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(Color.White).clickable { open(i) }, contentAlignment = Alignment.Center) {
+            Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(Color.White).focusClick { open(i) }, contentAlignment = Alignment.Center) {
                 Text(l.ch, fontSize = 42.sp, fontWeight = FontWeight.Bold, color = Teal)
             }
         }
@@ -160,7 +159,7 @@ fun DrawScreen() {
         for (row in COLORS.chunked(5)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (c in row) {
-                    Box(Modifier.size(52.dp).clip(CircleShape).background(c.color).border(if (c.color == color) 5.dp else 2.dp, if (c.color == color) Plum else Color.LightGray, CircleShape).clickable { color = c.color })
+                    Box(Modifier.size(52.dp).clip(CircleShape).background(c.color).border(if (c.color == color) 5.dp else 2.dp, if (c.color == color) Plum else Color.LightGray, CircleShape).focusClick { color = c.color })
                 }
             }
         }
