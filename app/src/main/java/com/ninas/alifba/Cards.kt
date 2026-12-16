@@ -89,7 +89,7 @@ fun CardScreen(deck: Int, i: Int, say: (String) -> Unit, win: () -> Unit, open: 
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Pill("🌙 القِصَّةُ التَّالِيَة", Teal) { open((i + 1) % DECKS[deck].items.size) }
-                Pill(if (sleepMin == 0) "😴 أَوْقِفِ الصَّوْتَ بَعْدَ ١٥ دَقِيقَة" else "😴 سَيَتَوَقَّفُ الصَّوْتُ قَرِيبًا", Slate) { sleepMin = if (sleepMin == 0) 15 else 0 }
+                Pill(if (sleepMin == 0) "😴 أَوْقِفِ الصَّوْتَ بَعْدَ 15 دَقِيقَة" else "😴 سَيَتَوَقَّفُ الصَّوْتُ قَرِيبًا", Slate) { sleepMin = if (sleepMin == 0) 15 else 0 }
             }
         }
         Spacer(Modifier.height(24.dp))
