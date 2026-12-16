@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,23 +36,62 @@ fun CardsScreen(deck: Int, open: (Int) -> Unit) {
     }
 }
 
+const val BEDTIME_DECK = 13
+
 @Composable
-fun CardScreen(deck: Int, i: Int, say: (String) -> Unit, win: () -> Unit, done: () -> Unit) {
+fun CardScreen(deck: Int, i: Int, say: (String) -> Unit, win: () -> Unit, open: (Int) -> Unit, done: () -> Unit) {
     val c = DECKS[deck].items[i]
+    val night = deck == BEDTIME_DECK
+    val act = LocalContext.current as? android.app.Activity
+    // وضع النوم: تخفيض سطوع الشاشة وإيقاف الصوت بعد مؤقّت
+    var sleepMin by remember { mutableIntStateOf(0) }
+    if (night) {
+        DisposableEffect(Unit) {
+            val w = act?.window
+            val old = w?.attributes?.screenBrightness ?: -1f
+            fun setBright(v: Float) {
+                if (w != null) {
+                    val lp = w.attributes
+                    lp.screenBrightness = v
+                    w.attributes = lp
+                }
+            }
+            setBright(0.12f)
+            onDispose { setBright(old) }
+        }
+        LaunchedEffect(sleepMin) {
+            if (sleepMin > 0) {
+                kotlinx.coroutines.delay(sleepMin * 60_000L)
+                Audio.stop()
+            }
+        }
+    }
     LaunchedEffect(deck, i) { say(itemSpeech(c)) }
+    val cardBg = if (night) Color(0xFF2B2A5A) else Color.White
+    val cardLine = if (night) Color(0xFF6E57C8) else Color(0xFF7CC6A4)
+    val titleCol = if (night) Gold else Teal
+    val textCol = if (night) Color(0xFFEDE6FA) else Plum
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(c.emoji, Modifier.padding(vertical = 16.dp), fontSize = 100.sp)
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color.White).border(3.dp, Color(0xFF7CC6A4), RoundedCornerShape(28.dp)).padding(18.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(cardBg).border(3.dp, cardLine, RoundedCornerShape(28.dp)).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(c.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Teal, textAlign = TextAlign.Center)
-            Text(c.text, Modifier.padding(top = 8.dp), fontSize = 24.sp, lineHeight = 40.sp, color = Plum, textAlign = TextAlign.Center)
+            Text(c.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = titleCol, textAlign = TextAlign.Center)
+            Text(c.text, Modifier.padding(top = 8.dp), fontSize = 24.sp, lineHeight = 40.sp, color = textCol, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Pill(listenLabel()) { say(itemSpeech(c)) }
             Pill("⭐ فَهِمْت", Rose) { win(); say(praise()); done() }
         }
+        if (night) {
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Pill("🌙 القِصَّةُ التَّالِيَة", Teal) { open((i + 1) % DECKS[deck].items.size) }
+                Pill(if (sleepMin == 0) "😴 أَوْقِفِ الصَّوْتَ بَعْدَ ١٥ دَقِيقَة" else "😴 سَيَتَوَقَّفُ الصَّوْتُ قَرِيبًا", Slate) { sleepMin = if (sleepMin == 0) 15 else 0 }
+            }
+        }
+        Spacer(Modifier.height(24.dp))
     }
 }
