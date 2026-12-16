@@ -7,7 +7,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -36,7 +35,7 @@ private fun pinHash(p: String): String =
 private fun PinKey(label: String, onClick: () -> Unit) {
     Box(
         Modifier.size(74.dp).clip(RoundedCornerShape(37.dp)).background(Color.White)
-            .border(3.dp, Gold, RoundedCornerShape(37.dp)).clickable { onClick() },
+            .border(3.dp, Gold, RoundedCornerShape(37.dp)).focusClick { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Text(label, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Plum)
