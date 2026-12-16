@@ -2,7 +2,6 @@ package com.ninas.alifba
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -18,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
-// صعوبة تتكيّف مع أداء الطفل: ٣ إجابات صحيحة متتالية ترفعها، وخطآن متتاليان يخفضانها
+// صعوبة تتكيّف مع أداء الطفل: 3 إجابات صحيحة متتالية ترفعها، وخطآن متتاليان يخفضانها
 object Difficulty {
     var level by mutableIntStateOf(1)
     private var good = 0
@@ -81,7 +80,7 @@ fun WordBuilderScreen(say: (String) -> Unit, win: () -> Unit) {
                     val taken = idx in used
                     Box(
                         Modifier.size(70.dp).alpha(if (taken) 0.25f else 1f).clip(RoundedCornerShape(18.dp)).background(Rose)
-                            .clickable(enabled = !taken) {
+                            .focusClick(enabled = !taken) {
                                 val nu = used + idx
                                 used = nu
                                 if (nu.size == tiles.size) {
@@ -132,7 +131,7 @@ fun ReadPickScreen(say: (String) -> Unit, win: () -> Unit) {
                     Modifier.weight(1f).aspectRatio(1f).alpha(if (w.emoji in wrong) 0.25f else 1f)
                         .clip(RoundedCornerShape(24.dp)).background(Color.White)
                         .border(if (wrong.size >= 2 && w.emoji == target.emoji) 7.dp else 3.dp, if (wrong.size >= 2 && w.emoji == target.emoji) Green else Gold, RoundedCornerShape(24.dp))
-                        .clickable {
+                        .focusClick {
                             if (w.emoji == target.emoji) {
                                 Difficulty.right()
                                 win()
@@ -216,7 +215,7 @@ fun MemoryMatchScreen(say: (String) -> Unit, win: () -> Unit) {
                         Box(
                             Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(18.dp))
                                 .background(if (c.pair in matched) Color(0xFFDFF3E4) else if (up) Color.White else Teal)
-                                .clickable(enabled = !up && open.size < 2) {
+                                .focusClick(enabled = !up && open.size < 2) {
                                     open = open + idx
                                     moves += 1
                                 },
