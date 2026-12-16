@@ -386,6 +386,7 @@ class MainActivity : ComponentActivity() {
         val appFont: FontFamily? = loadedFont
         UiPrefs.bigText = prefs.getBoolean("bigtext", false)
         UiPrefs.reduceMotion = prefs.getBoolean("reducemotion", false)
+        Progress.DAILY_GOAL = prefs.getInt("daily_goal", 5).coerceIn(3, 12)
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme {
@@ -646,7 +647,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.Card -> if (storiesOfDeck(s.deck) != null) {
                 StoryScreen(storiesOfDeck(s.deck)!!, s.i, say, win) { screen = Screen.Card(s.deck, it) }
             } else {
-                CardScreen(s.deck, s.i, say, win) { screen = Screen.Cards(s.deck) }
+                CardScreen(s.deck, s.i, say, win, { screen = Screen.Card(s.deck, it) }) { screen = Screen.Cards(s.deck) }
             }
             is Screen.Journey -> JourneyScreen(prefs, say, { screen = Screen.Lesson(it) }, { screen = Screen.Track(it) }) { screen = Screen.LetterReview }
             is Screen.Lesson -> LessonScreen(s.i, prefs, say, win, { screen = Screen.Journey }) { screen = Screen.Lesson(it) }
@@ -783,6 +784,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
         if (last in SURAHS.indices) {
             item(span = { GridItemSpan(UiPrefs.cols(3)) }) { ContinueCard(prefs, last) { go(Screen.Memorize(last)) } }
         }
+        item(span = { GridItemSpan(UiPrefs.cols(3)) }) { DailySurprise(say) }
         item(span = { GridItemSpan(UiPrefs.cols(3)) }) {
             Row(
                 Modifier.fillMaxWidth().glass(20.dp, Color(0xFFFFF0CC))
