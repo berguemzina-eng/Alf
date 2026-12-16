@@ -182,7 +182,7 @@ fun LetterQuizScreen(say: (String) -> Unit, win: () -> Unit) {
 
 class MathQ(val add: Boolean, val a: Int, val b: Int, val ans: Int, val opts: List<Int>)
 
-fun east(n: Int): String = n.toString().map { "٠١٢٣٤٥٦٧٨٩"[it - '0'] }.joinToString("")
+fun east(n: Int): String = n.toString() // أرقام لاتينية (الطفلة في إسبانيا تعرفها)
 
 @Composable
 fun MathGameScreen(say: (String) -> Unit, win: () -> Unit) {
