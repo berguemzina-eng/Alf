@@ -46,7 +46,7 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
 
     LaunchedEffect(step) {
         when (step) {
-            0 -> say("السَّلَامُ عَلَيْكُمْ، أَهْلًا بِكَ فِي أَلِف بَاء")
+            0 -> say("السَّلَامُ عَلَيْكُمْ، أَهْلًا بِكَ فِي أَلِف بَاء. كَمْ عُمْرُ طِفْلِك؟")
             2 -> say("هَلْ أَنْتَ بِنْتٌ أَمْ وَلَد؟")
             3 -> say("اخْتَرْ صَدِيقَكَ فِي الرِّحْلَة")
             5 -> say("هَيَّا نَبْدَأُ الرِّحْلَة")
@@ -66,10 +66,28 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
         }
         when (step) {
             0 -> {
-                Bouncy("🌙", 120)
-                Text("أهلًا بك في ألف باء", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Gold, textAlign = TextAlign.Center)
-                Text("نتعلم الحروف والقرآن والقصص… ونلعب!", fontSize = 20.sp, color = WelcomeCream, textAlign = TextAlign.Center)
-                Pill("هيا ➜", Rose) { Sfx.play("pop"); step = 1 }
+                Bouncy("🌙", 100)
+                Text("أهلًا بك في ألف باء", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Gold, textAlign = TextAlign.Center)
+                Text("كَمْ عُمْرُ طِفْلِك؟", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = WelcomeCream, textAlign = TextAlign.Center)
+                val ages = listOf(Triple("٤ فَأَقَلّ", 4, Teal), Triple("٥", 5, Rose), Triple("٦", 6, Orange), Triple("٧", 7, Green), Triple("٨ فَأَكْثَر", 8, Blue))
+                for (row in ages.chunked(3)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        for ((label, age, col) in row) {
+                            Box(
+                                Modifier.size(96.dp).bounceClick {
+                                    Age.set(prefs, age)
+                                    Sfx.play("success")
+                                    done(false)
+                                }.clip(RoundedCornerShape(26.dp)).background(col),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(label, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
+                            }
+                        }
+                    }
+                }
+                Text("بِلَا كِتَابَةِ اسْمٍ، نَدْخُلُ مُبَاشَرَةً", fontSize = 16.sp, color = WelcomeCream, textAlign = TextAlign.Center)
+                Pill("📝 إِعْدَادٌ كَامِل (الاسْمُ وَالشَّخْصِيَّة)", Slate) { Sfx.play("pop"); step = 1 }
             }
             1 -> {
                 Bouncy("✏️", 80)
