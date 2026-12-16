@@ -392,8 +392,8 @@ class MainActivity : ComponentActivity() {
                         LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = appFont ?: FontFamily.Default)
                     ) {
                         if (isTv) {
-                            Box(Modifier.fillMaxSize().background(Color(0xFF1B1A47)), contentAlignment = Alignment.TopCenter) {
-                                Box(Modifier.fillMaxHeight().widthIn(max = 640.dp)) { App({ t -> speak(t) }, prefs) }
+                            Box(Modifier.fillMaxSize().background(Color(0xFF1B1A47))) {
+                                App({ t -> speak(t) }, prefs)
                             }
                         } else {
                             App({ t -> speak(t) }, prefs)
@@ -573,7 +573,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
     }
     Box(Modifier.fillMaxSize()) {
     if (isNightScreen(screen)) NightBackground() else AuroraBackground()
-    Column(Modifier.align(Alignment.TopCenter).fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = if (showDock) 90.dp else 14.dp)) {
+    Column(Modifier.align(Alignment.TopCenter).fillMaxHeight().widthIn(max = if (UiPrefs.tv) 3000.dp else 640.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = if (showDock) 90.dp else 14.dp)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             if (screen != Screen.Home) {
                 Box(
@@ -717,11 +717,11 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
     val last = prefs.getInt("last_surah", -1)
     val hadith = remember { HADITHS[java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) % HADITHS.size] }
     LazyVerticalGrid(
-        GridCells.Fixed(3), Modifier.fillMaxSize(),
+        GridCells.Fixed(UiPrefs.cols(3)), Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 12.dp)
     ) {
-        item(span = { GridItemSpan(3) }) {
+        item(span = { GridItemSpan(UiPrefs.cols(3)) }) {
             Box(
                 Modifier.fillMaxWidth()
                     .shadow(10.dp, RoundedCornerShape(22.dp), ambientColor = Teal.copy(alpha = 0.30f), spotColor = Teal.copy(alpha = 0.45f))
@@ -745,8 +745,8 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
                 }
             }
         }
-        item(span = { GridItemSpan(3) }) { HomeStatus(prefs, stars) }
-        item(span = { GridItemSpan(3) }) {
+        item(span = { GridItemSpan(UiPrefs.cols(3)) }) { HomeStatus(prefs, stars) }
+        item(span = { GridItemSpan(UiPrefs.cols(3)) }) {
             val jd = Journey.done(prefs)
             Row(
                 Modifier.fillMaxWidth().bounceClick { go(Screen.Journey) }
@@ -768,9 +768,9 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             }
         }
         if (last in SURAHS.indices) {
-            item(span = { GridItemSpan(3) }) { ContinueCard(prefs, last) { go(Screen.Memorize(last)) } }
+            item(span = { GridItemSpan(UiPrefs.cols(3)) }) { ContinueCard(prefs, last) { go(Screen.Memorize(last)) } }
         }
-        item(span = { GridItemSpan(3) }) {
+        item(span = { GridItemSpan(UiPrefs.cols(3)) }) {
             Row(
                 Modifier.fillMaxWidth().glass(20.dp, Color(0xFFFFF0CC))
                     .clickable { say("قَالَ رَسُولُ اللَّهِ ﷺ: $hadith") }.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -785,7 +785,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
         }
         var n = 0
         for (sec in sections) {
-            item(span = { GridItemSpan(3) }) { SectionTitle(sec.title) }
+            item(span = { GridItemSpan(UiPrefs.cols(3)) }) { SectionTitle(sec.title) }
             sec.tiles.forEach { t ->
                 val idx = n
                 n += 1
