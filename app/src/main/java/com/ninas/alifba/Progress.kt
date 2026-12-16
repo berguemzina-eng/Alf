@@ -30,7 +30,7 @@ class Badge(val emoji: String, val title: String, val hint: String, val got: Boo
 
 // نظام التقدّم: الأيام المتتالية، المستويات، الهدف اليومي، الأوسمة، والمراجعة المتباعدة للمحفوظ
 object Progress {
-    const val DAILY_GOAL = 5
+    var DAILY_GOAL by mutableIntStateOf(5)
     const val STARS_PER_LEVEL = 25
 
     // فواصل المراجعة بالأيام لكل مستوى حفظ (طريقة لايتنر)
