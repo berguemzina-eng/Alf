@@ -31,6 +31,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -88,8 +91,10 @@ fun Modifier.penKeys(active: Boolean, onToggle: () -> Unit, onMove: (Float, Floa
 }
 
 // نقر بارتداد نابضي (spring) مع اهتزاز خفيف
+// يعتمد على clickable القياسي: يعمل باللمس والفأرة وزر OK/Enter في ريموت التلفاز، مع حلقة ذهبية عند التركيز بالأسهم
 fun Modifier.bounceClick(onClick: () -> Unit): Modifier = composed {
-    var pressed by remember { mutableStateOf(false) }
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
     var focused by remember { mutableStateOf(false) }
     val sc by animateFloatAsState(
         targetValue = if (pressed) 0.93f else if (focused) 1.06f else 1f,
@@ -98,15 +103,8 @@ fun Modifier.bounceClick(onClick: () -> Unit): Modifier = composed {
     )
     val haptic = LocalHapticFeedback.current
     val latest by rememberUpdatedState(onClick)
-    // دعم ريموت التلفاز: تركيز بالأسهم + حلقة ذهبية، والضغط على OK/Enter ينفّذ النقر
     this.scale(sc)
-        .onKeyEvent { e ->
-            if (e.type == KeyEventType.KeyUp && (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter)) {
-                latest(); true
-            } else false
-        }
         .onFocusChanged { focused = it.isFocused }
-        .focusable()
         .drawWithContent {
             drawContent()
             if (focused) {
@@ -116,19 +114,10 @@ fun Modifier.bounceClick(onClick: () -> Unit): Modifier = composed {
                 )
             }
         }
-        .pointerInput(Unit) {
-        detectTapGestures(
-            onPress = {
-                pressed = true
-                tryAwaitRelease()
-                pressed = false
-            },
-            onTap = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                latest()
-            }
-        )
-    }
+        .clickable(interactionSource = interaction, indication = null) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            latest()
+        }
 }
 
 // بطاقة زجاجية: شفافية + حدّ متدرّج + ظل ناعم
@@ -328,7 +317,8 @@ fun SplashOverlay(onDone: () -> Unit) {
 @Composable
 fun LevelUpBanner(level: Int, title: String, onClose: () -> Unit) {
     val sc = remember { Animatable(0.6f) }
-    LaunchedEffect(Unit) { sc.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 200f)) }
+    // تُغلق وحدها بعد قليل (حتى لا يعلق من يستعمل الريموت)
+    LaunchedEffect(Unit) { sc.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 200f)); delay(3500); onClose() }
     // الضغط في أي مكان يغلقها
     Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onClose() } }, contentAlignment = Alignment.Center) {
         Column(
