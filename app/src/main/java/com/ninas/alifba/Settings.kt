@@ -3,7 +3,6 @@ package com.ninas.alifba
 import android.content.SharedPreferences
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -174,7 +173,7 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                         .background(if (Cfg.reciter == r.folder) Color(0xFFDFF3E4) else Color(0xFFF6F1E8))
-                        .clickable { Cfg.reciter = r.folder; Audio.save() }.padding(12.dp),
+                        .focusClick { Cfg.reciter = r.folder; Audio.save() }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(if (Cfg.reciter == r.folder) "✅" else "⚪", fontSize = 18.sp)
