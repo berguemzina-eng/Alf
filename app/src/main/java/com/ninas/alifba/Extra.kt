@@ -193,3 +193,53 @@ fun RiddleGameScreen(say: (String) -> Unit, win: () -> Unit) {
         }
     }
 }
+
+// مفاجأة اليوم: بطاقة تتغيّر كل يوم (معلومة أو دعاء أو لغز)
+private val FACTS = listOf(
+    "🐘" to "الفِيلُ أَكْبَرُ حَيَوَانٍ يَعِيشُ عَلَى اليَابِسَة",
+    "🦒" to "الزَّرَافَةُ أَطْوَلُ حَيَوَانٍ فِي العَالَم",
+    "🐋" to "الحُوتُ الأَزْرَقُ أَكْبَرُ حَيَوَانٍ فِي العَالَم",
+    "🐙" to "الأُخْطُبُوطُ لَهُ ثَمَانِيَةُ أَذْرُع",
+    "🐝" to "النَّحْلَةُ تَصْنَعُ العَسَلَ مِنْ رَحِيقِ الزُّهُور",
+    "🌞" to "الشَّمْسُ نَجْمَةٌ تُعْطِينَا الضَّوْءَ وَالدِّفْء",
+    "🌙" to "القَمَرُ يَدُورُ حَوْلَ الأَرْض",
+    "📖" to "سُورَةُ الفَاتِحَةِ سَبْعُ آيَات",
+    "📚" to "أَطْوَلُ سُورَةٍ فِي القُرْآنِ هِيَ سُورَةُ البَقَرَة",
+    "🕌" to "الصَّلَوَاتُ الخَمْسُ: الفَجْرُ وَالظُّهْرُ وَالعَصْرُ وَالمَغْرِبُ وَالعِشَاء",
+    "🧱" to "لِلْإِسْلَامِ خَمْسَةُ أَرْكَان",
+    "📅" to "فِي السَّنَةِ اثْنَا عَشَرَ شَهْرًا، وَفِي الأُسْبُوعِ سَبْعَةُ أَيَّام",
+    "🤲" to "دُعَاءُ اليَوْم: رَبِّ زِدْنِي عِلْمًا",
+    "🍽️" to "نَقُولُ بِسْمِ اللَّهِ قَبْلَ الأَكْل، وَالحَمْدُ لِلَّهِ بَعْدَه",
+    "😊" to "الكَلِمَةُ الطَّيِّبَةُ صَدَقَة"
+)
+
+@Composable
+fun DailySurprise(say: (String) -> Unit) {
+    val riddles = remember { RIDDLES.mapNotNull { (q, a) -> ALL_WORDS.firstOrNull { it.name == a }?.let { q to it } } }
+    val total = FACTS.size + riddles.size
+    val day = Progress.today()
+    // نخلط الترتيب بخطوة أولية مع عدد المحتويات، فيتبدّل الصنف كل يوم
+    val idx = (day * 7) % total
+    var shown by remember(day) { mutableStateOf(false) }
+    val isRiddle = idx >= FACTS.size
+    Column(
+        Modifier.fillMaxWidth().glass(20.dp, Color(0xFFE7F6EF))
+            .clickable {
+                if (isRiddle) {
+                    val (q, w) = riddles[idx - FACTS.size]
+                    if (!shown) { shown = true; say("${q}... ${w.name}") } else say(q)
+                } else say(FACTS[idx].second)
+            }.padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text("🎁 مُفَاجَأَةُ اليَوْم", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Green)
+        if (isRiddle) {
+            val (q, w) = riddles[idx - FACTS.size]
+            Text("🧠 $q", fontSize = 18.sp, color = Plum, fontWeight = FontWeight.Bold)
+            Text(if (shown) "${w.emoji}  ${w.name}" else "اضْغَطْ لِتَعْرِفَ الجَوَاب 👆", fontSize = 18.sp, color = Teal, fontWeight = FontWeight.Bold)
+        } else {
+            val (e, t) = FACTS[idx]
+            Text("$e $t", fontSize = 18.sp, color = Plum, fontWeight = FontWeight.Bold)
+        }
+    }
+}
