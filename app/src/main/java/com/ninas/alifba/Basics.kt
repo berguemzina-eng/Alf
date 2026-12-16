@@ -17,6 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -45,8 +48,29 @@ class Line(val pts: List<Offset>, val color: Color)
 fun DrawPad(color: Color) {
     var lines by remember { mutableStateOf(listOf<Line>()) }
     val current by rememberUpdatedState(color)
+    var size0 by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    var padFocused by remember { mutableStateOf(false) }
+    var pen by remember { mutableStateOf(false) }
+    var penDown by remember { mutableStateOf(false) }
+    var cur by remember { mutableStateOf<Offset?>(null) }
+    Box(Modifier.fillMaxSize()) {
     Canvas(
-        Modifier.fillMaxSize().pointerInput(Unit) {
+        Modifier.fillMaxSize().onSizeChanged { size0 = it }
+            .penKeys(pen, onToggle = { pen = !pen; penDown = false }) { dx, dy ->
+                val c0 = cur ?: Offset(size0.width / 2f, size0.height / 2f)
+                val c = Offset((c0.x + dx).coerceIn(0f, size0.width.toFloat()), (c0.y + dy).coerceIn(0f, size0.height.toFloat()))
+                if (!penDown || lines.isEmpty()) {
+                    lines = lines + Line(listOf(c), current)
+                    penDown = true
+                } else {
+                    val l = lines.last()
+                    lines = lines.dropLast(1) + Line(l.pts + c, l.color)
+                }
+                cur = c
+            }
+            .onFocusChanged { padFocused = it.isFocused; if (!it.isFocused) pen = false }
+            .focusable()
+            .pointerInput(Unit) {
             detectDragGestures(
                 onDragStart = { o -> lines = lines + Line(listOf(o), current) },
                 onDrag = { change, _ ->
@@ -67,6 +91,20 @@ fun DrawPad(color: Color) {
                 drawPath(p, l.color, style = Stroke(width = 28f, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
+        if (padFocused) drawRect(Gold, style = Stroke(6f))
+        if (pen) {
+            val cc = cur ?: Offset(size.width / 2f, size.height / 2f)
+            drawCircle(Color.White, 20f, cc)
+            drawCircle(current, 14f, cc)
+            drawCircle(Gold, 20f, cc, style = Stroke(5f))
+        }
+    }
+    if (UiPrefs.tv) {
+        Text(
+            if (pen) "الأسهم ترسم، وزر OK يوقف القلم" else "اضغط OK ثم حرّك الأسهم لترسم",
+            Modifier.align(Alignment.BottomCenter).padding(8.dp), fontSize = 16.sp, color = Muted, textAlign = TextAlign.Center
+        )
+    }
     }
 }
 
