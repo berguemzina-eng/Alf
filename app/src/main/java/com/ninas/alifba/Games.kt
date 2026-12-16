@@ -41,6 +41,7 @@ fun GamesScreen(go: (Screen) -> Unit) {
         GameTile("👂", "الإِمْلَاء", Teal, Screen.Dictation),
         GameTile("📅", "الأَيَّامُ وَالفُصُول", Blue, Screen.DayGame),
         GameTile("😊", "مَشَاعِرِي", Rose, Screen.FeelGame),
+        GameTile("🧠", "اِخْتِبَارُ الفِقْه", Plum, Screen.FiqhGame),
         GameTile("🧠", "أَلْغَاز", Orange, Screen.RiddleGame)
     )
     LazyVerticalGrid(GridCells.Fixed(UiPrefs.cols(3)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
