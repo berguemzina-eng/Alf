@@ -2,7 +2,6 @@ package com.ninas.alifba
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -59,7 +58,7 @@ fun NumbersScreen(say: (String) -> Unit) {
     LazyVerticalGrid(GridCells.Fixed(UiPrefs.cols(2)), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         itemsIndexed(NUMS) { _, n ->
             Column(
-                Modifier.clip(RoundedCornerShape(24.dp)).background(Color.White).clickable { say(n.word) }.padding(12.dp),
+                Modifier.clip(RoundedCornerShape(24.dp)).background(Color.White).focusClick { say(n.word) }.padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(n.east, fontSize = 54.sp, fontWeight = FontWeight.Bold, color = Orange)
@@ -91,7 +90,7 @@ fun ColorGameScreen(say: (String) -> Unit, win: () -> Unit) {
                     Box(
                         Modifier.weight(1f).aspectRatio(1f).alpha(if (c.name in wrong) 0.25f else 1f)
                             .clip(CircleShape).background(c.color).border(6.dp, if (wrong.size >= 2 && c === target) Green else Color.White, CircleShape)
-                            .clickable {
+                            .focusClick {
                                 if (c === target) {
                                     win(); say(praise()); round += 1
                                 } else {
@@ -128,7 +127,7 @@ fun NumberGameScreen(say: (String) -> Unit, win: () -> Unit) {
                 Box(
                     Modifier.weight(1f).aspectRatio(1f).alpha(if (n.n in wrong) 0.25f else 1f)
                         .clip(RoundedCornerShape(24.dp)).background(Orange).border(if (wrong.size >= 2 && n === target) 7.dp else 0.dp, Green, RoundedCornerShape(24.dp))
-                        .clickable {
+                        .focusClick {
                             if (n === target) {
                                 win(); say("${n.word}. ${praise()}"); round += 1
                             } else {
@@ -164,7 +163,7 @@ fun LetterQuizScreen(say: (String) -> Unit, win: () -> Unit) {
                 Box(
                     Modifier.weight(1f).aspectRatio(1f).alpha(if (l.ch in wrong) 0.25f else 1f)
                         .clip(RoundedCornerShape(24.dp)).background(Rose).border(if (wrong.size >= 2 && l === target) 7.dp else 0.dp, Green, RoundedCornerShape(24.dp))
-                        .clickable {
+                        .focusClick {
                             if (l === target) {
                                 win(); say("${LETTER_NAMES[l.ch] ?: l.ch}. ${praise()}"); round += 1
                             } else {
@@ -212,7 +211,7 @@ fun MathGameScreen(say: (String) -> Unit, win: () -> Unit) {
                 Box(
                     Modifier.weight(1f).aspectRatio(1f).alpha(if (n in wrong) 0.25f else 1f)
                         .clip(RoundedCornerShape(24.dp)).background(Blue).border(if (wrong.size >= 2 && n == g.ans) 7.dp else 0.dp, Green, RoundedCornerShape(24.dp))
-                        .clickable {
+                        .focusClick {
                             if (n == g.ans) {
                                 win(); say("${NUMS[n - 1].word}. ${praise()}"); round += 1
                             } else {
