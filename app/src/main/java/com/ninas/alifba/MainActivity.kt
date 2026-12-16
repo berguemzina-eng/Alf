@@ -721,9 +721,6 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("🕊️", "أَحْكَامُ الجَنَائِز", Color(0xFF5D6D7E), Screen.Cards(20)),
             HomeTile("🎉", "أَحْكَامُ العِيدَيْن", Color(0xFFE67E22), Screen.Cards(21)),
             HomeTile("🛒", "المُعَامَلَات", Color(0xFF27AE60), Screen.Cards(22)),
-            HomeTile("📜", "المَتْنُ: الأُصُول", Color(0xFF7A4B2A), Screen.Cards(23)),
-            HomeTile("📜", "المَتْنُ: الطَّهَارَة", Color(0xFF2D9CDB), Screen.Cards(24)),
-            HomeTile("📜", "المَتْنُ: الصَّلَاة", Color(0xFF16627A), Screen.Cards(25)),
             HomeTile("🧠", "اِخْتِبَارُ الفِقْه", Color(0xFF9B59B6), Screen.FiqhGame)
         )),
         HomeSection("🔤 أَتَعَلَّم", listOf(
