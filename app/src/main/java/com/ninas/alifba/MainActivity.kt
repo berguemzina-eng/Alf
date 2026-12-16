@@ -387,7 +387,7 @@ class MainActivity : ComponentActivity() {
         val appFont: FontFamily? = loadedFont
         UiPrefs.bigText = prefs.getBoolean("bigtext", false)
         UiPrefs.reduceMotion = prefs.getBoolean("reducemotion", false)
-        UiPrefs.little = prefs.getBoolean("little", false)
+        Age.load(prefs)
         Progress.DAILY_GOAL = prefs.getInt("daily_goal", 5).coerceIn(3, 12)
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -721,6 +721,9 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("🕊️", "أَحْكَامُ الجَنَائِز", Color(0xFF5D6D7E), Screen.Cards(20)),
             HomeTile("🎉", "أَحْكَامُ العِيدَيْن", Color(0xFFE67E22), Screen.Cards(21)),
             HomeTile("🛒", "المُعَامَلَات", Color(0xFF27AE60), Screen.Cards(22)),
+            HomeTile("📜", "المَتْنُ: الأُصُول", Color(0xFF7A4B2A), Screen.Cards(23)),
+            HomeTile("📜", "المَتْنُ: الطَّهَارَة", Color(0xFF2D9CDB), Screen.Cards(24)),
+            HomeTile("📜", "المَتْنُ: الصَّلَاة", Color(0xFF16627A), Screen.Cards(25)),
             HomeTile("🧠", "اِخْتِبَارُ الفِقْه", Color(0xFF9B59B6), Screen.FiqhGame)
         )),
         HomeSection("🔤 أَتَعَلَّم", listOf(
@@ -741,7 +744,8 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("🎁", "المُلْصَقَات", Color(0xFFD35400), Screen.Stickers)
         ))
     )
-    val little = UiPrefs.little
+    val age = Age.value
+    val little = Age.isLittle()
     val cc = UiPrefs.cols(if (little) 2 else 3)
     val littleSection = HomeSection("🧸 صَغِيرَتِي", listOf(
         HomeTile("🔤", "الحُرُوف", Rose, Screen.Letters),
@@ -752,9 +756,19 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
         HomeTile("✏️", "الرَّسْم", Brown, Screen.Draw),
         HomeTile("😊", "مَشَاعِرِي", Color(0xFFE67E22), Screen.Cards(12)),
         HomeTile("🎮", "الأَلْعَاب", Blue, Screen.Games),
+        HomeTile("🛌", "قِصَصُ النَّوْم", Color(0xFF3F3D8F), Screen.Cards(13)),
         HomeTile("🎁", "المُلْصَقَات", Color(0xFFD35400), Screen.Stickers)
     ))
-    val shown = if (little) listOf(littleSection) else sections
+    // المحتوى يكبر مع عمر الطفل: 5 فأقل بسيط، 6 يضيف التعلّم والدين، 7 يضيف القصص، 8 فأكثر كل شيء
+    val shown = when {
+        little -> listOf(littleSection)
+        age == 6 -> listOf(
+            HomeSection(sections[0].title, sections[0].tiles.filterIndexed { i, _ -> i != 9 && i != 10 }),
+            sections[2], sections[3]
+        )
+        age == 7 -> listOf(sections[0], sections[2], sections[3])
+        else -> sections
+    }
     LaunchedEffect(Unit) {
         if (!greeted) { greeted = true; say("السَّلَامُ عَلَيْكُمْ. بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ") }
     }
