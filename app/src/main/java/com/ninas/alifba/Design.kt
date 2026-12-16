@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.input.key.Key
@@ -90,8 +91,15 @@ fun Modifier.penKeys(active: Boolean, onToggle: () -> Unit, onMove: (Float, Floa
     } else false
 }
 
+// حلقة التركيز: إطار بنفسجي داكن مع داخل ذهبي، ظاهرة على أي خلفية (فاتحة أو ليلية) للتحكم بالريموت
+private fun DrawScope.drawFocusRing(radius: Dp) {
+    val r = CornerRadius(radius.toPx())
+    drawRoundRect(Color(0xFF3B1F7A), cornerRadius = r, style = Stroke(width = 9.dp.toPx()))
+    drawRoundRect(Color(0xFFFFC83D), cornerRadius = r, style = Stroke(width = 5.dp.toPx()))
+}
+
 // نقر بارتداد نابضي (spring) مع اهتزاز خفيف
-// يعتمد على clickable القياسي: يعمل باللمس والفأرة وزر OK/Enter في ريموت التلفاز، مع حلقة ذهبية عند التركيز بالأسهم
+// يعتمد على clickable القياسي: يعمل باللمس والفأرة وزر OK/Enter في ريموت التلفاز، مع حلقة التركيز بالأسهم
 fun Modifier.bounceClick(onClick: () -> Unit): Modifier = composed {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -107,17 +115,32 @@ fun Modifier.bounceClick(onClick: () -> Unit): Modifier = composed {
         .onFocusChanged { focused = it.isFocused }
         .drawWithContent {
             drawContent()
-            if (focused) {
-                drawRoundRect(
-                    Gold, cornerRadius = CornerRadius(24.dp.toPx()),
-                    style = Stroke(width = 4.dp.toPx())
-                )
-            }
+            if (focused) drawFocusRing(24.dp)
         }
         .clickable(interactionSource = interaction, indication = null) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             latest()
         }
+}
+
+// بديل clickable لكل العناصر القابلة للنقر (قوائم، بطاقات، ألعاب): نفس الشيء مع حلقة تركيز ظاهرة للريموت
+fun Modifier.focusClick(enabled: Boolean = true, onClick: () -> Unit): Modifier = composed {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    var focused by remember { mutableStateOf(false) }
+    val sc by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else if (focused) 1.03f else 1f,
+        animationSpec = spring(dampingRatio = 0.5f, stiffness = 500f),
+        label = "focusClick"
+    )
+    val latest by rememberUpdatedState(onClick)
+    this.scale(sc)
+        .onFocusChanged { focused = it.isFocused }
+        .drawWithContent {
+            drawContent()
+            if (focused) drawFocusRing(20.dp)
+        }
+        .clickable(interactionSource = interaction, indication = null, enabled = enabled) { latest() }
 }
 
 // بطاقة زجاجية: شفافية + حدّ متدرّج + ظل ناعم
@@ -333,7 +356,7 @@ fun LevelUpBanner(level: Int, title: String, onClose: () -> Unit) {
     }
 }
 
-// نجمة «+١» تنبثق في وسط الشاشة عند كل نجمة جديدة، ثم ترتفع وتتلاشى (لا تحجب اللمس)
+// نجمة «+1» تنبثق في وسط الشاشة عند كل نجمة جديدة، ثم ترتفع وتتلاشى (لا تحجب اللمس)
 @Composable
 fun StarPop(trigger: Int) {
     val a = remember { Animatable(1f) }
