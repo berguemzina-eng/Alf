@@ -148,6 +148,18 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
                 Text("زر «مراجعة الحروف» في رحلتي يسأل عنها أولًا.", fontSize = 15.sp, color = Color.Gray)
             }
         }
+        SettingCard("🎯 الهَدَفُ اليَوْمِيّ") {
+            Text("كَمْ إِنْجَازًا يُتِمُّهُ الطِّفْلُ كُلَّ يَوْمٍ لِيَفْتَحَ صُنْدُوقَ المُفَاجَأَة؟", fontSize = 15.sp, color = Color.Gray)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (g in listOf(3, 5, 8, 10)) {
+                    Pill("$g", if (Progress.DAILY_GOAL == g) Teal else Slate) {
+                        Progress.DAILY_GOAL = g
+                        prefs.edit().putInt("daily_goal", g).apply()
+                    }
+                }
+            }
+            Text("الهَدَفُ الحَالِيّ: ${Progress.DAILY_GOAL}", fontSize = 15.sp, color = Color.Gray)
+        }
         SettingCard("📤 تَقْرِيرُ الأُسْبُوع") {
             Text("أَرْسِلْ مُلَخَّصَ هَذَا الأُسْبُوعِ بِرِسَالَةٍ لِنَفْسِكَ أَوْ لِلْعَائِلَة.", fontSize = 15.sp, color = Color.Gray)
             Pill("📤 شَارِكِ التَّقْرِير", Blue) {
