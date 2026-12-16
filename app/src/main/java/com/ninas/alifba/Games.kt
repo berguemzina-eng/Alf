@@ -40,7 +40,7 @@ fun GamesScreen(go: (Screen) -> Unit) {
         GameTile("🔍", "الحَرْفُ النَّاقِص", Plum, Screen.MissingLetter),
         GameTile("👂", "الإِمْلَاء", Teal, Screen.Dictation)
     )
-    LazyVerticalGrid(GridCells.Fixed(3), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyVerticalGrid(GridCells.Fixed(UiPrefs.cols(3)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         itemsIndexed(tiles) { _, t ->
             Tile(
                 t.emoji, t.label, t.color, Modifier.aspectRatio(1f),
@@ -52,7 +52,7 @@ fun GamesScreen(go: (Screen) -> Unit) {
 
 @Composable
 fun NumbersScreen(say: (String) -> Unit) {
-    LazyVerticalGrid(GridCells.Fixed(2), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyVerticalGrid(GridCells.Fixed(UiPrefs.cols(2)), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         itemsIndexed(NUMS) { _, n ->
             Column(
                 Modifier.clip(RoundedCornerShape(24.dp)).background(Color.White).clickable { say(n.word) }.padding(12.dp),
