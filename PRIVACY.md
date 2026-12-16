@@ -11,7 +11,7 @@
 - **الإشعارات:** تذكير يومي اختياري يُفعّله الوالدان.
 - **المشاركة:** أي مشاركة خارج التطبيق محمية بسؤال للوالدين أو برمز لوحة الوالدين.
 
-للتواصل: [ضع بريدك الإلكتروني هنا]
+للتواصل: [ahmed.karachi@gmail.com]
 
 ---
 
@@ -20,4 +20,4 @@
 "Alif Ba" is an educational app for children. **It does not collect, store on any server, or share any personal data.**
 No accounts, ads, analytics or tracking. Progress and voice recordings stay on the device. The microphone is used only when the user taps record. The internet is used only to download Quran recitations from everyayah.com. Sharing outside the app is behind a parental gate.
 
-Contact: [your email]
+Contact: [ahmed.karachi@gmail.com]
