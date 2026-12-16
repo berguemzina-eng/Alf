@@ -4,7 +4,6 @@ import android.content.SharedPreferences
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -62,7 +61,7 @@ fun QuranScreen(prefs: SharedPreferences, open: (Int) -> Unit) {
                 val all = done >= s.ayahs.size
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (all) Color(0xFFDFF3E4) else Color.White)
-                        .clickable { open(i) }.padding(horizontal = 16.dp, vertical = 12.dp),
+                        .focusClick { open(i) }.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Box(Modifier.size(44.dp).clip(CircleShape).background(Teal), contentAlignment = Alignment.Center) {
@@ -119,7 +118,7 @@ fun SurahScreen(i: Int, say: (String) -> Unit, prefs: SharedPreferences, memoriz
                 val playing = Audio.nowSurah == s.no && Audio.nowAyah == s.start + idx
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (playing) Color(0xFFFFF0CC) else Color.White)
-                        .clickable { Audio.playRepeat(i, idx, ayah, rep) }.padding(12.dp),
+                        .focusClick { Audio.playRepeat(i, idx, ayah, rep) }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Box(Modifier.size(34.dp).clip(CircleShape).background(if (idx in mem) Green else Gold), contentAlignment = Alignment.Center) {
@@ -197,7 +196,7 @@ fun AyahCard(text: String) {
 
 @Composable
 fun WordChip(text: String, bg: Color, fg: Color = Plum, onClick: () -> Unit) {
-    Box(Modifier.clip(RoundedCornerShape(16.dp)).background(bg).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Box(Modifier.clip(RoundedCornerShape(16.dp)).background(bg).focusClick(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp)) {
         Text(text, fontSize = 26.sp, color = fg, fontWeight = FontWeight.Bold)
     }
 }
