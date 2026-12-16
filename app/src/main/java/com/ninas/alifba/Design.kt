@@ -59,6 +59,13 @@ import kotlinx.coroutines.delay
 
 // ================= نظام التصميم 2026 =================
 
+// مربّع لوحة الكتابة: على الهاتف بعرض الشاشة، وعلى التلفاز بحسب ارتفاع الشاشة كي يظهر كاملاً
+@Composable
+fun Modifier.padSquare(): Modifier {
+    val h = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
+    return if (UiPrefs.tv) this.size(minOf(h * 0.6f, 460f).dp) else this.fillMaxWidth(0.92f).aspectRatio(1f)
+}
+
 // قلم بالريموت: OK يشغّل/يوقف القلم، والأسهم تحرّكه وهو مشغَّل (وإلا تتنقّل بين العناصر)
 fun Modifier.penKeys(active: Boolean, onToggle: () -> Unit, onMove: (Float, Float) -> Unit): Modifier = this.onKeyEvent { e ->
     val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
@@ -286,6 +293,7 @@ object UiPrefs {
     var bigText by mutableStateOf(false)
     var reduceMotion by mutableStateOf(false)
     var tv = false
+    fun cols(n: Int): Int = if (tv) n * 2 else n
 }
 
 // شاشة البداية المتحركة
