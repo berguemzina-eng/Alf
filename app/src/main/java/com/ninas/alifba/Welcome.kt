@@ -77,11 +77,11 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
         }
         when (step) {
             0 -> {
-                Bouncy("🌙", 100)
+                Bouncy("🌙", if (UiPrefs.tv) 56 else 100)
                 Text("أهلًا بك في ألف باء", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Gold, textAlign = TextAlign.Center)
                 Text("كَمْ عُمْرُ طِفْلِك؟", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = WelcomeCream, textAlign = TextAlign.Center)
                 val ages = listOf(Triple("4 فَأَقَلّ", 4, Teal), Triple("5", 5, Rose), Triple("6", 6, Orange), Triple("7", 7, Green), Triple("8 فَأَكْثَر", 8, Blue))
-                for (row in ages.chunked(3)) {
+                for (row in ages.chunked(if (UiPrefs.tv) 5 else 3)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         for ((label, age, col) in row) {
                             Box(
