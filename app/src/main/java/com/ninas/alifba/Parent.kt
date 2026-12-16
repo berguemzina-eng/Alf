@@ -83,7 +83,7 @@ fun PinGate(prefs: SharedPreferences, onOk: () -> Unit) {
     var reset by remember { mutableIntStateOf(0) }
     val title = when {
         has -> "أَدْخِلِ الرَّمْزَ السِّرِّيّ"
-        first == null -> "أَنْشِئْ رَمْزًا سِرِّيًّا مِنْ ٤ أَرْقَام"
+        first == null -> "أَنْشِئْ رَمْزًا سِرِّيًّا مِنْ 4 أَرْقَام"
         else -> "أَعِدْ إِدْخَالَ الرَّمْزِ لِلتَّأْكِيد"
     }
     Column(
@@ -161,9 +161,9 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
             Text("الهَدَفُ الحَالِيّ: ${Progress.DAILY_GOAL}", fontSize = 15.sp, color = Color.Gray)
         }
         SettingCard("🧸 عُمْرُ الطِّفْل") {
-            Text("يَكْبُرُ المُحْتَوَى مَعَ الطِّفْلِ تِلْقَائِيًّا كُلَّ سَنَة. حَتَّى ٥ سَنَوَات: أَقْسَامٌ بَسِيطَةٌ بِأَزْرَارٍ كَبِيرَة. ٦: يُضَافُ التَّعَلُّمُ وَالدِّين. ٧: تُضَافُ القِصَص. ٨ فَأَكْثَر: كُلُّ شَيْءٍ مَعَ الفِقْه. لَا يُحْذَفُ شَيْء.", fontSize = 15.sp, color = Color.Gray)
+            Text("يَكْبُرُ المُحْتَوَى مَعَ الطِّفْلِ تِلْقَائِيًّا كُلَّ سَنَة. حَتَّى 5 سَنَوَات: أَقْسَامٌ بَسِيطَةٌ بِأَزْرَارٍ كَبِيرَة. 6: يُضَافُ التَّعَلُّمُ وَالدِّين. 7: تُضَافُ القِصَص. 8 فَأَكْثَر: كُلُّ شَيْءٍ مَعَ الفِقْه. لَا يُحْذَفُ شَيْء.", fontSize = 15.sp, color = Color.Gray)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for ((lab, a) in listOf("٤" to 4, "٥" to 5, "٦" to 6, "٧" to 7, "٨+" to 8)) {
+                for ((lab, a) in listOf("4" to 4, "5" to 5, "6" to 6, "7" to 7, "8+" to 8)) {
                     val on = if (a == 4) Age.value in 1..4 else if (a == 8) Age.value >= 8 else Age.value == a
                     Pill(lab, if (on) Teal else Slate) { Age.set(prefs, a) }
                 }
@@ -198,7 +198,7 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
             Text("سجّل جمل التطبيق بصوتك ليسمعها طفلك بصوت أمه أو أبيه بدل الصوت الآلي.", fontSize = 15.sp, color = Color.Gray)
             Pill("🎙️ سجّل صوتك (${VoiceBank.recCount})", Rose) { onRecord() }
         }
-        SettingCard("📊 نَشَاطُ آخِرِ ٧ أَيَّام (نُجُوم)") {
+        SettingCard("📊 نَشَاطُ آخِرِ 7 أَيَّام (نُجُوم)") {
             Row(Modifier.fillMaxWidth().height(130.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                 for (k in days.indices) {
                     Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
@@ -244,7 +244,7 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((h, label) in listOf(8 to "٨ صَبَاحًا", 16 to "٤ عَصْرًا", 18 to "٦ مَسَاءً", 20 to "٨ مَسَاءً")) {
+                for ((h, label) in listOf(8 to "8 صَبَاحًا", 16 to "4 عَصْرًا", 18 to "6 مَسَاءً", 20 to "8 مَسَاءً")) {
                     Choice(label, remH == h) {
                         Reminder.setHour(ctx, h)
                         remH = h
@@ -256,17 +256,17 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
         var lim by remember { mutableIntStateOf(ScreenTime.limitMin(ctx)) }
         SettingCard("⏱️ وَقْتُ اللَّعِبِ اليَوْمِيّ") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((m, label) in listOf(0 to "بِلَا حَدّ", 15 to "١٥ د", 30 to "٣٠ د")) {
+                for ((m, label) in listOf(0 to "بِلَا حَدّ", 15 to "15 د", 30 to "30 د")) {
                     Choice(label, lim == m) { ScreenTime.setLimit(ctx, m); lim = m }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((m, label) in listOf(45 to "٤٥ د", 60 to "٦٠ د", 90 to "٩٠ د")) {
+                for ((m, label) in listOf(45 to "45 د", 60 to "60 د", 90 to "90 د")) {
                     Choice(label, lim == m) { ScreenTime.setLimit(ctx, m); lim = m }
                 }
             }
             Text("اسْتَخْدَمَ التَّطْبِيقَ اليَوْمَ: ${ScreenTime.usedSec(prefs) / 60} دَقِيقَة", fontSize = 15.sp, color = Plum)
-            Text("عِنْدَ انْتِهَاءِ الوَقْتِ تَظْهَرُ شَاشَةُ رَاحَةٍ، وَيُمْكِنُ لِلْوَالِدَيْنِ زِيَادَةُ ١٥ دَقِيقَةً بِالرَّمْزِ السِّرِّيّ.", fontSize = 15.sp, color = Color.Gray)
+            Text("عِنْدَ انْتِهَاءِ الوَقْتِ تَظْهَرُ شَاشَةُ رَاحَةٍ، وَيُمْكِنُ لِلْوَالِدَيْنِ زِيَادَةُ 15 دَقِيقَةً بِالرَّمْزِ السِّرِّيّ.", fontSize = 15.sp, color = Color.Gray)
         }
         var names by remember { mutableStateOf(Profiles.names(ctx)) }
         var newName by remember { mutableStateOf("") }
@@ -368,7 +368,7 @@ fun LockOverlay(prefs: SharedPreferences) {
                     if (!meta.contains("pin_h")) ScreenTime.grantExtra(ctx, prefs, 15) else askPin = true
                 }
             } else {
-                Text("أَدْخِلْ رَمْزَ الوَالِدَيْنِ لِزِيَادَةِ ١٥ دَقِيقَة", fontSize = 17.sp, color = Color.White, textAlign = TextAlign.Center)
+                Text("أَدْخِلْ رَمْزَ الوَالِدَيْنِ لِزِيَادَةِ 15 دَقِيقَة", fontSize = 17.sp, color = Color.White, textAlign = TextAlign.Center)
                 if (msg.isNotEmpty()) Text(msg, fontSize = 15.sp, color = Color(0xFFFFB4B4))
                 key(reset) {
                     PinPad { pin ->
