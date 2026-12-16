@@ -243,6 +243,7 @@ class MainActivity : ComponentActivity() {
         // تلفاز أندرويد: أفقي وبتحكم الريموت
         val isTv = (getSystemService(Context.UI_MODE_SERVICE) as android.app.UiModeManager).currentModeType ==
             android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+        UiPrefs.tv = isTv
         if (isTv) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         // عرض كامل الشاشة (إلزامي مع API 35+) بالطريقة الحديثة: أشرطة شفافة بأيقونات داكنة لأن خلفية التطبيق فاتحة
         val clear = android.graphics.Color.TRANSPARENT
