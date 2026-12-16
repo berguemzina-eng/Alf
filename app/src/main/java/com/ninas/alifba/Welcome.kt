@@ -17,6 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import kotlinx.coroutines.delay
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -44,6 +47,14 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
         }
     }
 
+    // على التلفاز: نضع التركيز على أول زر حتى يعمل الريموت فورًا
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(step) {
+        if (UiPrefs.tv) {
+            delay(500)
+            runCatching { focusManager.moveFocus(FocusDirection.Next) }
+        }
+    }
     LaunchedEffect(step) {
         when (step) {
             0 -> say("السَّلَامُ عَلَيْكُمْ، أَهْلًا بِكَ فِي أَلِف بَاء. كَمْ عُمْرُ طِفْلِك؟")
@@ -69,7 +80,7 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
                 Bouncy("🌙", 100)
                 Text("أهلًا بك في ألف باء", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Gold, textAlign = TextAlign.Center)
                 Text("كَمْ عُمْرُ طِفْلِك؟", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = WelcomeCream, textAlign = TextAlign.Center)
-                val ages = listOf(Triple("٤ فَأَقَلّ", 4, Teal), Triple("٥", 5, Rose), Triple("٦", 6, Orange), Triple("٧", 7, Green), Triple("٨ فَأَكْثَر", 8, Blue))
+                val ages = listOf(Triple("4 فَأَقَلّ", 4, Teal), Triple("5", 5, Rose), Triple("6", 6, Orange), Triple("7", 7, Green), Triple("8 فَأَكْثَر", 8, Blue))
                 for (row in ages.chunked(3)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         for ((label, age, col) in row) {
