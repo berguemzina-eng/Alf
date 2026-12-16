@@ -160,6 +160,19 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
             }
             Text("الهَدَفُ الحَالِيّ: ${Progress.DAILY_GOAL}", fontSize = 15.sp, color = Color.Gray)
         }
+        SettingCard("🧸 وَضْعُ صَغِيرَتِي") {
+            Text("لِلْبِنْتِ الصَّغِيرَةِ (٥ سَنَوَات): شَاشَةٌ رَئِيسِيَّةٌ بِأَزْرَارٍ كَبِيرَةٍ وَأَقْسَامٍ بَسِيطَةٍ فَقَط. لَا يُحْذَفُ شَيْء، وَتَرْجِعُ كُلُّ الأَقْسَامِ بِالضَّغْطِ عَلَى «كُلُّ الأَقْسَام».", fontSize = 15.sp, color = Color.Gray)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill("🧸 صَغِيرَتِي", if (UiPrefs.little) Teal else Slate) {
+                    UiPrefs.little = true
+                    prefs.edit().putBoolean("little", true).apply()
+                }
+                Pill("📚 كُلُّ الأَقْسَام", if (!UiPrefs.little) Teal else Slate) {
+                    UiPrefs.little = false
+                    prefs.edit().putBoolean("little", false).apply()
+                }
+            }
+        }
         SettingCard("📤 تَقْرِيرُ الأُسْبُوع") {
             Text("أَرْسِلْ مُلَخَّصَ هَذَا الأُسْبُوعِ بِرِسَالَةٍ لِنَفْسِكَ أَوْ لِلْعَائِلَة.", fontSize = 15.sp, color = Color.Gray)
             Pill("📤 شَارِكِ التَّقْرِير", Blue) {
