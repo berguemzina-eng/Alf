@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material3.LocalTextStyle
 import kotlinx.coroutines.delay
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -583,7 +584,9 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
     }
     Box(Modifier.fillMaxSize()) {
     if (isNightScreen(screen)) NightBackground() else AuroraBackground()
-    Column(Modifier.align(Alignment.TopCenter).fillMaxHeight().widthIn(max = if (UiPrefs.tv) 3000.dp else 640.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = if (showDock) 90.dp else 14.dp)) {
+    // لا يتحرك التركيز إلى ما تحت الطبقات العلوية (البداية/الترحيب/القفل/اللافتات): هذا ما كان يُعطّل ريموت التلفاز
+    val underBlocked = splash || onboarding || ScreenTime.locked || levelBanner > 0 || badgeBanner != null
+    Column(Modifier.focusProperties { canFocus = !underBlocked }.align(Alignment.TopCenter).fillMaxHeight().widthIn(max = if (UiPrefs.tv) 3000.dp else 640.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = if (showDock) 90.dp else 14.dp)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             if (screen != Screen.Home) {
                 Box(
@@ -664,7 +667,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
         }
         }
     }
-    if (showDock) BottomDock(screen, { screen = it }, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 8.dp))
+    if (showDock) BottomDock(screen, { screen = it }, Modifier.focusProperties { canFocus = !underBlocked }.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 8.dp))
     Confetti(burst)
     StarPop(pop)
     if (levelBanner > 0) LevelUpBanner(levelBanner, Progress.levelTitle(stars)) { levelBanner = 0 }
