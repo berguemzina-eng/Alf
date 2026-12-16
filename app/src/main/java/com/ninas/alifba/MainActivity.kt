@@ -240,6 +240,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // تلفاز أندرويد: أفقي وبتحكم الريموت
+        val isTv = (getSystemService(Context.UI_MODE_SERVICE) as android.app.UiModeManager).currentModeType ==
+            android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+        if (isTv) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         // عرض كامل الشاشة (إلزامي مع API 35+) بالطريقة الحديثة: أشرطة شفافة بأيقونات داكنة لأن خلفية التطبيق فاتحة
         val clear = android.graphics.Color.TRANSPARENT
         enableEdgeToEdge(
@@ -383,10 +387,16 @@ class MainActivity : ComponentActivity() {
                 MaterialTheme {
                     val dens = LocalDensity.current
                     CompositionLocalProvider(
-                        LocalDensity provides Density(dens.density, dens.fontScale * (if (UiPrefs.bigText) 1.2f else 1f)),
+                        LocalDensity provides Density(dens.density, dens.fontScale * (if (UiPrefs.bigText) 1.2f else 1f) * (if (isTv) 1.25f else 1f)),
                         LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = appFont ?: FontFamily.Default)
                     ) {
-                        App({ t -> speak(t) }, prefs)
+                        if (isTv) {
+                            Box(Modifier.fillMaxSize().background(Color(0xFF1B1A47)), contentAlignment = Alignment.TopCenter) {
+                                Box(Modifier.fillMaxHeight().widthIn(max = 640.dp)) { App({ t -> speak(t) }, prefs) }
+                            }
+                        } else {
+                            App({ t -> speak(t) }, prefs)
+                        }
                     }
                 }
             }
