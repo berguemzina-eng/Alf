@@ -44,7 +44,6 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -249,7 +248,9 @@ class MainActivity : ComponentActivity() {
         val isTv = (getSystemService(Context.UI_MODE_SERVICE) as android.app.UiModeManager).currentModeType ==
             android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
         UiPrefs.tv = isTv
-        if (isTv) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        // التلفاز أفقي دائمًا، والهاتف عمودي كما كان
+        requestedOrientation = if (isTv) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         // عرض كامل الشاشة (إلزامي مع API 35+) بالطريقة الحديثة: أشرطة شفافة بأيقونات داكنة لأن خلفية التطبيق فاتحة
         val clear = android.graphics.Color.TRANSPARENT
         enableEdgeToEdge(
@@ -294,7 +295,7 @@ class MainActivity : ComponentActivity() {
         Audio.playSurah = { si ->
             playClips(SURAHS[si].ayahs.mapIndexed { ai, t -> clipOf(si, ai, t) })
         }
-        // تنزيل عدة سور؛ يتوقف بعد ٣ إخفاقات متتالية (لا إنترنت) بدل الانتظار طويلًا
+        // تنزيل عدة سور؛ يتوقف بعد 3 إخفاقات متتالية (لا إنترنت) بدل الانتظار طويلًا
         Audio.downloadMany = { list, onProgress, onDone ->
             val rec = Cfg.reciter
             val all = list.flatMap { si -> SURAHS[si].ayahs.mapIndexed { ai, t -> clipOf(si, ai, t) } }
@@ -394,8 +395,19 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme {
                     val dens = LocalDensity.current
+                    // التلفاز: نثبّت مقاس التصميم على 960×540 dp مهما كانت كثافة الشاشة التي يعلنها التلفاز (Xiaomi وغيره)،
+                    // فتظهر الصفحات بحجم مناسب ولا تخرج عن الشاشة
+                    val tvDensity = remember {
+                        val dm = resources.displayMetrics
+                        val w = maxOf(dm.widthPixels, dm.heightPixels).toFloat()
+                        val h = minOf(dm.widthPixels, dm.heightPixels).toFloat()
+                        minOf(w / 960f, h / 540f).coerceAtLeast(1f)
+                    }
                     CompositionLocalProvider(
-                        LocalDensity provides Density(dens.density, dens.fontScale * (if (UiPrefs.bigText) 1.2f else 1f) * (if (isTv) 1.25f else 1f)),
+                        LocalDensity provides (
+                            if (isTv) Density(tvDensity, (if (UiPrefs.bigText) 1.2f else 1f) * 1.1f)
+                            else Density(dens.density, dens.fontScale * (if (UiPrefs.bigText) 1.2f else 1f))
+                        ),
                         LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = appFont ?: FontFamily.Default)
                     ) {
                         if (isTv) {
@@ -586,7 +598,15 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
     if (isNightScreen(screen)) NightBackground() else AuroraBackground()
     // لا يتحرك التركيز إلى ما تحت الطبقات العلوية (البداية/الترحيب/القفل/اللافتات): هذا ما كان يُعطّل ريموت التلفاز
     val underBlocked = splash || onboarding || ScreenTime.locked || levelBanner > 0 || badgeBanner != null
-    Column(Modifier.focusProperties { canFocus = !underBlocked }.align(Alignment.TopCenter).fillMaxHeight().widthIn(max = if (UiPrefs.tv) 3000.dp else 640.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = if (showDock) 90.dp else 14.dp)) {
+    // التلفاز: عند كل شاشة جديدة يبدأ التركيز على أول زر، فيظهر الإطار الذهبي ويعمل الريموت مباشرة
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    LaunchedEffect(screen, underBlocked) {
+        if (UiPrefs.tv && !underBlocked) {
+            delay(450)
+            runCatching { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Next) }
+        }
+    }
+    Column(Modifier.focusProperties { canFocus = !underBlocked }.align(Alignment.TopCenter).fillMaxHeight().widthIn(max = if (UiPrefs.tv) 3000.dp else 640.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).then(if (UiPrefs.tv) Modifier.padding(horizontal = 26.dp, vertical = 8.dp) else Modifier).padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = if (showDock) 90.dp else 14.dp)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             if (screen != Screen.Home) {
                 Box(
@@ -832,7 +852,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
         item(span = { GridItemSpan(cc) }) {
             Row(
                 Modifier.fillMaxWidth().glass(20.dp, Color(0xFFFFF0CC))
-                    .clickable { say("قَالَ رَسُولُ اللَّهِ ﷺ: $hadith") }.padding(horizontal = 14.dp, vertical = 8.dp),
+                    .focusClick { say("قَالَ رَسُولُ اللَّهِ ﷺ: $hadith") }.padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Bouncy("🌟", 30)
