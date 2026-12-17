@@ -9,7 +9,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -77,7 +76,7 @@ fun listenLabel(): String = if (Cfg.girl) "🔊 اسمعي" else "🔊 استم�
 // صورة كبيرة تنبض بلطف
 @Composable
 fun Bouncy(emoji: String, size: Int) {
-    val s = if (UiPrefs.reduceMotion) 1f else {
+    val s = if (UiPrefs.still) 1f else {
         val t = rememberInfiniteTransition(label = "bounce")
         val v by t.animateFloat(
             initialValue = 1f,
@@ -95,7 +94,7 @@ fun Bouncy(emoji: String, size: Int) {
 fun Confetti(trigger: Int) {
     val progress = remember { Animatable(1f) }
     LaunchedEffect(trigger) {
-        if (trigger > 0 && !UiPrefs.reduceMotion) {
+        if (trigger > 0 && !UiPrefs.still) {
             progress.snapTo(0f)
             progress.animateTo(1f, tween(2200, easing = LinearEasing))
         }
@@ -104,7 +103,7 @@ fun Confetti(trigger: Int) {
     if (p < 1f) {
         Canvas(Modifier.fillMaxSize()) {
             val colors = listOf(Gold, Rose, Teal, Orange, Green, Blue, Color(0xFFFFD36E))
-            // تتلاشى القصاصات في آخر ٢٠٪ من الحركة
+            // تتلاشى القصاصات في آخر 20٪ من الحركة
             val fade = if (p > 0.8f) (1f - p) / 0.2f else 1f
             for (k in 0 until 60) {
                 val delay = (k % 6) * 0.04f
