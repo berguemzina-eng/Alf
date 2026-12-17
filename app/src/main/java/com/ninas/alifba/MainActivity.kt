@@ -612,7 +612,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
                 Box(
                     Modifier.size(48.dp).bounceClick { back() }
                         .semantics { role = Role.Button; contentDescription = "رجوع" }
-                        .shadow(8.dp, CircleShape, ambientColor = Teal.copy(alpha = 0.3f), spotColor = Teal.copy(alpha = 0.5f))
+                        .softShadow(8.dp, CircleShape, ambientColor = Teal.copy(alpha = 0.3f), spotColor = Teal.copy(alpha = 0.5f))
                         .clip(CircleShape).background(Brush.linearGradient(listOf(Teal, Color(0xFFB85E97)))),
                     contentAlignment = Alignment.Center
                 ) {
@@ -622,7 +622,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = if (isNightScreen(screen)) Gold else Teal)
             Text(
                 "⭐ $stars",
-                Modifier.scale(pulse.value).shadow(8.dp, RoundedCornerShape(20.dp), ambientColor = Gold.copy(alpha = 0.4f), spotColor = Gold.copy(alpha = 0.7f))
+                Modifier.scale(pulse.value).softShadow(8.dp, RoundedCornerShape(20.dp), ambientColor = Gold.copy(alpha = 0.4f), spotColor = Gold.copy(alpha = 0.7f))
                     .clip(RoundedCornerShape(20.dp)).background(Brush.horizontalGradient(listOf(Gold, Color(0xFFFFD36E))))
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Plum
@@ -794,7 +794,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
     }
     val last = prefs.getInt("last_surah", -1)
     val hadith = remember { HADITHS[java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) % HADITHS.size] }
-    LazyVerticalGrid(
+    MLazyGrid(
         GridCells.Fixed(cc), Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 12.dp)
@@ -802,7 +802,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
         item(span = { GridItemSpan(cc) }) {
             Box(
                 Modifier.fillMaxWidth()
-                    .shadow(10.dp, RoundedCornerShape(22.dp), ambientColor = Teal.copy(alpha = 0.30f), spotColor = Teal.copy(alpha = 0.45f))
+                    .softShadow(10.dp, RoundedCornerShape(22.dp), ambientColor = Teal.copy(alpha = 0.30f), spotColor = Teal.copy(alpha = 0.45f))
                     .clip(RoundedCornerShape(22.dp))
                     .background(Brush.linearGradient(listOf(Color(0xFF2E2A66), Color(0xFF433488), Color(0xFF5B46B0)))).border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(22.dp))
             ) {
