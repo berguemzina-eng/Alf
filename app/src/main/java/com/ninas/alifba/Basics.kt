@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
@@ -32,7 +33,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun LettersScreen(open: (Int) -> Unit) {
-    LazyVerticalGrid(GridCells.Fixed(UiPrefs.cols(4)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    MLazyGrid(GridCells.Fixed(UiPrefs.cols(4)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         itemsIndexed(LETTERS) { i, l ->
             Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(Color.White).focusClick { open(i) }, contentAlignment = Alignment.Center) {
                 Text(l.ch, fontSize = 42.sp, fontWeight = FontWeight.Bold, color = Teal)
@@ -50,6 +51,11 @@ fun DrawPad(color: Color) {
     var size0 by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     var padFocused by remember { mutableStateOf(false) }
     var pen by remember { mutableStateOf(false) }
+    val padFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    // التلفاز: التركيز على اللوحة تلقائيًا ليرسم الريموت مباشرة (OK ثم الأسهم)
+    LaunchedEffect(Unit) {
+        if (UiPrefs.tv) { kotlinx.coroutines.delay(1000); runCatching { padFocus.requestFocus() } }
+    }
     var penDown by remember { mutableStateOf(false) }
     var cur by remember { mutableStateOf<Offset?>(null) }
     Box(Modifier.fillMaxSize()) {
@@ -68,6 +74,7 @@ fun DrawPad(color: Color) {
                 cur = c
             }
             .onFocusChanged { padFocused = it.isFocused; if (!it.isFocused) pen = false }
+            .focusRequester(padFocus)
             .focusable()
             .pointerInput(Unit) {
             detectDragGestures(
