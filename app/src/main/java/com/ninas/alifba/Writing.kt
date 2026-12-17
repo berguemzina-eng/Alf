@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -87,6 +88,11 @@ fun TracePad(text: String, onProgress: (Float) -> Unit, onDone: () -> Unit) {
     val r2 = 34f * 34f
     var padFocused by remember { mutableStateOf(false) }
     var pen by remember { mutableStateOf(false) }
+    val padFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    // التلفاز: التركيز على اللوحة تلقائيًا ليرسم الريموت مباشرة (OK ثم الأسهم)
+    LaunchedEffect(Unit) {
+        if (UiPrefs.tv) { kotlinx.coroutines.delay(1000); runCatching { padFocus.requestFocus() } }
+    }
     var penDown by remember { mutableStateOf(false) }
     var cur by remember { mutableStateOf<Offset?>(null) }
 
@@ -129,6 +135,7 @@ fun TracePad(text: String, onProgress: (Float) -> Unit, onDone: () -> Unit) {
                 mark(c)
             }
             .onFocusChanged { padFocused = it.isFocused; if (!it.isFocused) pen = false }
+            .focusRequester(padFocus)
             .focusable()
             .pointerInput(guide) {
             detectDragGestures(
