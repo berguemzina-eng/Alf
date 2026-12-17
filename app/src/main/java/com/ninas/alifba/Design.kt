@@ -32,6 +32,31 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.verticalDrag
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -98,15 +123,21 @@ private fun DrawScope.drawFocusRing(radius: Dp) {
     drawRoundRect(Color(0xFFFFC83D), cornerRadius = r, style = Stroke(width = 5.dp.toPx()))
 }
 
+// ظل خفيف: يُحذف على التلفاز لأن الظلال تُبطئ المعالج الضعيف
+fun Modifier.softShadow(elevation: Dp, shape: Shape, ambientColor: Color = Color.Black, spotColor: Color = Color.Black): Modifier =
+    if (UiPrefs.tv) this else this.shadow(elevation, shape, ambientColor = ambientColor, spotColor = spotColor)
+
 // نقر بارتداد نابضي (spring) مع اهتزاز خفيف
-// يعتمد على clickable القياسي: يعمل باللمس والفأرة وزر OK/Enter في ريموت التلفاز، مع حلقة التركيز بالأسهم
+// يعمل باللمس والفأرة (مع تمييز عند مرور المؤشر) وزر OK/Enter في الريموت، مع حلقة التركيز بالأسهم
 fun Modifier.bounceClick(onClick: () -> Unit): Modifier = composed {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val hovered by interaction.collectIsHoveredAsState()
     var focused by remember { mutableStateOf(false) }
+    val active = focused || hovered
     val sc by animateFloatAsState(
-        targetValue = if (pressed) 0.93f else if (focused) 1.06f else 1f,
-        animationSpec = spring(dampingRatio = 0.45f, stiffness = 500f),
+        targetValue = if (pressed) 0.93f else if (active) 1.06f else 1f,
+        animationSpec = if (UiPrefs.tv) tween(110) else spring(dampingRatio = 0.45f, stiffness = 500f),
         label = "press"
     )
     val haptic = LocalHapticFeedback.current
@@ -115,22 +146,25 @@ fun Modifier.bounceClick(onClick: () -> Unit): Modifier = composed {
         .onFocusChanged { focused = it.isFocused }
         .drawWithContent {
             drawContent()
-            if (focused) drawFocusRing(24.dp)
+            if (active) drawFocusRing(24.dp)
         }
+        .hoverable(interaction)
         .clickable(interactionSource = interaction, indication = null) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             latest()
         }
 }
 
-// بديل clickable لكل العناصر القابلة للنقر (قوائم، بطاقات، ألعاب): نفس الشيء مع حلقة تركيز ظاهرة للريموت
+// بديل clickable لكل العناصر القابلة للنقر (قوائم، بطاقات، ألعاب): نفس الشيء مع حلقة تركيز وتمييز للفأرة
 fun Modifier.focusClick(enabled: Boolean = true, onClick: () -> Unit): Modifier = composed {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val hovered by interaction.collectIsHoveredAsState()
     var focused by remember { mutableStateOf(false) }
+    val active = enabled && (focused || hovered)
     val sc by animateFloatAsState(
-        targetValue = if (pressed) 0.97f else if (focused) 1.03f else 1f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = 500f),
+        targetValue = if (pressed) 0.97f else if (active) 1.03f else 1f,
+        animationSpec = if (UiPrefs.tv) tween(110) else spring(dampingRatio = 0.5f, stiffness = 500f),
         label = "focusClick"
     )
     val latest by rememberUpdatedState(onClick)
@@ -138,16 +172,84 @@ fun Modifier.focusClick(enabled: Boolean = true, onClick: () -> Unit): Modifier 
         .onFocusChanged { focused = it.isFocused }
         .drawWithContent {
             drawContent()
-            if (focused) drawFocusRing(20.dp)
+            if (active) drawFocusRing(20.dp)
         }
+        .hoverable(interaction)
         .clickable(interactionSource = interaction, indication = null, enabled = enabled) { latest() }
+}
+
+// السحب بالفأرة (ضغط مع تحريك) يمرّر القوائم والصفحات؛ الفأرة لا تفعل ذلك وحدها في Compose
+fun Modifier.mouseDragScroll(state: ScrollableState, vertical: Boolean = true): Modifier = composed {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    this.pointerInput(state, vertical, rtl) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            if (down.type != PointerType.Mouse) return@awaitEachGesture
+            if (vertical) {
+                val first = awaitVerticalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                if (first != null) {
+                    verticalDrag(first.id) { change ->
+                        state.dispatchRawDelta(-change.positionChange().y)
+                        change.consume()
+                    }
+                }
+            } else {
+                val first = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                if (first != null) {
+                    horizontalDrag(first.id) { change ->
+                        val dx = change.positionChange().x
+                        state.dispatchRawDelta(if (rtl) dx else -dx)
+                        change.consume()
+                    }
+                }
+            }
+        }
+    }
+}
+
+// تمرير عمودي/أفقي عادي + سحب بالفأرة
+@Composable
+fun Modifier.vScroll(): Modifier {
+    val st = rememberScrollState()
+    return this.verticalScroll(st).mouseDragScroll(st)
+}
+
+@Composable
+fun Modifier.hScroll(): Modifier {
+    val st = rememberScrollState()
+    return this.horizontalScroll(st).mouseDragScroll(st, vertical = false)
+}
+
+// قوائم وشبكات تدعم السحب بالفأرة
+@Composable
+fun MLazyColumn(
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    content: LazyListScope.() -> Unit
+) {
+    val st = rememberLazyListState()
+    LazyColumn(modifier.mouseDragScroll(st), st, contentPadding, verticalArrangement = verticalArrangement, content = content)
+}
+
+@Composable
+fun MLazyGrid(
+    columns: GridCells,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    content: LazyGridScope.() -> Unit
+) {
+    val st = rememberLazyGridState()
+    LazyVerticalGrid(columns, modifier.mouseDragScroll(st), st, contentPadding, horizontalArrangement = horizontalArrangement, verticalArrangement = verticalArrangement, content = content)
 }
 
 // بطاقة زجاجية: شفافية + حدّ متدرّج + ظل ناعم
 fun Modifier.glass(radius: Dp = 26.dp, tint: Color = Color.White): Modifier {
     val shape = RoundedCornerShape(radius)
     return this
-        .shadow(14.dp, shape, ambientColor = Color(0xFF8B6FD6).copy(alpha = 0.14f), spotColor = Color(0xFF8B6FD6).copy(alpha = 0.22f))
+        .softShadow(14.dp, shape, ambientColor = Color(0xFF8B6FD6).copy(alpha = 0.14f), spotColor = Color(0xFF8B6FD6).copy(alpha = 0.22f))
         .clip(shape)
         .background(tint.copy(alpha = 0.86f))
         .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.7f), Color.White.copy(alpha = 0.1f))), shape)
@@ -157,7 +259,7 @@ fun Modifier.glass(radius: Dp = 26.dp, tint: Color = Color.White): Modifier {
 fun Modifier.glassNight(radius: Dp = 26.dp): Modifier {
     val shape = RoundedCornerShape(radius)
     return this
-        .shadow(16.dp, shape, ambientColor = Color(0xFF120F38).copy(alpha = 0.5f), spotColor = Color(0xFF120F38).copy(alpha = 0.6f))
+        .softShadow(16.dp, shape, ambientColor = Color(0xFF120F38).copy(alpha = 0.5f), spotColor = Color(0xFF120F38).copy(alpha = 0.6f))
         .clip(shape)
         .background(Color.White.copy(alpha = 0.10f))
         .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
@@ -166,7 +268,7 @@ fun Modifier.glassNight(radius: Dp = 26.dp): Modifier {
 // خلفية «سَماء»: ليل مُرصَّع بالنجوم وهلال متوهّج
 @Composable
 fun NightBackground() {
-    val tw = if (UiPrefs.reduceMotion) 0.5f else {
+    val tw = if (UiPrefs.still) 0.5f else {
         val t = rememberInfiniteTransition(label = "night")
         val v by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Reverse), label = "tw")
         v
@@ -196,7 +298,7 @@ fun NightBackground() {
 // خلفية "أورورا" متحركة بهدوء مع نجوم تلمع
 @Composable
 fun AuroraBackground() {
-    val p = if (UiPrefs.reduceMotion) 0.5f else {
+    val p = if (UiPrefs.still) 0.5f else {
         val t = rememberInfiniteTransition(label = "aurora")
         val v by t.animateFloat(
             initialValue = 0f,
@@ -229,6 +331,7 @@ fun AuroraBackground() {
 // نقش إسلامي هندسي (نجمة ثمانية) يُرسم بخفة فوق البطاقات
 @Composable
 fun IslamicPattern(modifier: Modifier = Modifier, color: Color = Color.White.copy(alpha = 0.10f)) {
+    if (UiPrefs.tv) return
     Canvas(modifier) {
         val cell = 56.dp.toPx()
         val r = cell * 0.36f
@@ -256,7 +359,7 @@ fun Pill(text: String, color: Color = Teal, onClick: () -> Unit) {
     Box(
         Modifier.bounceClick(onClick)
             .semantics(mergeDescendants = true) { role = Role.Button }
-            .shadow(8.dp, shape, ambientColor = color.copy(alpha = 0.30f), spotColor = color.copy(alpha = 0.50f))
+            .softShadow(8.dp, shape, ambientColor = color.copy(alpha = 0.30f), spotColor = color.copy(alpha = 0.50f))
             .clip(shape)
             .background(Brush.verticalGradient(listOf(color.copy(alpha = 0.90f), color)))
             .border(1.5.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.Transparent)), shape)
@@ -283,7 +386,7 @@ fun Tile(
     Box(
         modifier.bounceClick(onClick)
             .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = label }
-            .shadow(7.dp, shape, ambientColor = color.copy(alpha = 0.30f), spotColor = color.copy(alpha = 0.50f))
+            .softShadow(7.dp, shape, ambientColor = color.copy(alpha = 0.30f), spotColor = color.copy(alpha = 0.50f))
             .clip(shape)
             .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.70f))))
     ) {
@@ -304,6 +407,8 @@ object UiPrefs {
     var comfort by mutableStateOf(false)
     var bigText by mutableStateOf(false)
     var reduceMotion by mutableStateOf(false)
+    // التلفاز دائمًا بلا حركة مستمرة: المعالج ضعيف وإعادة رسم الشاشة 60 مرة في الثانية تُبطئ الريموت
+    val still: Boolean get() = reduceMotion || tv
     var little by mutableStateOf(false)
     var tv = false
     fun cols(n: Int): Int = if (tv) n * 2 else n
@@ -316,8 +421,8 @@ fun SplashOverlay(onDone: () -> Unit) {
     val a = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
         sc.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 120f))
-        delay(800)
-        a.animateTo(0f, tween(450))
+        delay(if (UiPrefs.tv) 250L else 800L)
+        a.animateTo(0f, tween(if (UiPrefs.tv) 150 else 450))
         onDone()
     }
     Box(
@@ -361,7 +466,7 @@ fun LevelUpBanner(level: Int, title: String, onClose: () -> Unit) {
 fun StarPop(trigger: Int) {
     val a = remember { Animatable(1f) }
     LaunchedEffect(trigger) {
-        if (trigger > 0 && !UiPrefs.reduceMotion) {
+        if (trigger > 0 && !UiPrefs.still) {
             a.snapTo(0f)
             a.animateTo(1f, tween(1000, easing = LinearEasing))
         }
@@ -407,7 +512,7 @@ fun BadgeBanner(emoji: String, title: String, onClose: () -> Unit) {
 // شخصية مرافقة تتمايل بلطف، وتشجّع الطفل عند لمسها
 @Composable
 fun Mascot(emoji: String, onTap: () -> Unit) {
-    val dy = if (UiPrefs.reduceMotion) 0f else {
+    val dy = if (UiPrefs.still) 0f else {
         val t = rememberInfiniteTransition(label = "mascot")
         val v by t.animateFloat(
             initialValue = -4f,
@@ -487,7 +592,7 @@ fun BottomDock(current: Screen, go: (Screen) -> Unit, modifier: Modifier = Modif
     val shape = RoundedCornerShape(32.dp)
     Row(
         modifier.fillMaxWidth().padding(horizontal = 14.dp)
-            .shadow(18.dp, shape, ambientColor = Teal.copy(alpha = 0.30f), spotColor = Teal.copy(alpha = 0.45f))
+            .softShadow(18.dp, shape, ambientColor = Teal.copy(alpha = 0.30f), spotColor = Teal.copy(alpha = 0.45f))
             .clip(shape).background(Color.White.copy(alpha = 0.90f))
             .border(1.5.dp, Brush.linearGradient(listOf(Color.White, Teal.copy(alpha = 0.25f))), shape)
             .padding(6.dp),
