@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # لنشر الـAPK في صفحة الإصدارات
     steps:
       - uses: actions/checkout@v5
 
@@ -56,6 +58,12 @@ jobs:
           unzip -q gradle-9.9.1-bin.zip -d "$HOME"
           echo "$HOME/gradle-9.9.1/bin" >> "$GITHUB_PATH"
 
+      # مفتاح توقيع ثابت: حتى تُثبَّت كل نسخة جديدة فوق القديمة على الهاتف والتلفاز بلا حذف
+      - name: Use fixed debug signing key
+        run: |
+          mkdir -p "$HOME/.android"
+          base64 -d tools/debug-keystore.b64 > "$HOME/.android/debug.keystore"
+
       - name: Build debug APK
         run: gradle testDebugUnitTest assembleDebug --no-daemon --stacktrace
 
@@ -63,3 +71,16 @@ jobs:
         with:
           name: alif-ba-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      # رابط ثابت للتحميل: يُحدَّث تلقائيًا مع كل بناء على الفرع الرئيسي
+      - name: Publish APK to the fixed "latest" release
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk alif-ba.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest alif-ba.apk \
+            --title "ألف باء: آخر نسخة" \
+            --notes "آخر نسخة من التطبيق. حمّل الملف alif-ba.apk وثبّته." \
+            --target "$GITHUB_SHA" --latest
