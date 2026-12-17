@@ -44,7 +44,7 @@ fun Choice(text: String, selected: Boolean, onClick: () -> Unit) {
 fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: () -> Unit) {
     val voices = Audio.voiceNames()
     var vIdx by remember { mutableIntStateOf(voices.indexOf(Cfg.voiceName).coerceAtLeast(0)) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().vScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingCard("👧👦 المُعَلِّم") {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Choice("👧 بِنْت", Cfg.girl) { setGender(true); say(TEST) }
