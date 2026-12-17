@@ -54,7 +54,7 @@ fun QuranScreen(prefs: SharedPreferences, open: (Int) -> Unit) {
             Choice("⭐ سور الأطفال", tab == 0) { tab = 0 }
             Choice("📖 المصحف كاملاً", tab == 1) { tab = 1 }
         }
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        MLazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             itemsIndexed(ids) { n, i ->
                 val s = SURAHS[i]
                 val done = memGet(prefs, i).size
@@ -113,7 +113,7 @@ fun SurahScreen(i: Int, say: (String) -> Unit, prefs: SharedPreferences, memoriz
                 }
             }
         }
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        MLazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             itemsIndexed(s.ayahs) { idx, ayah ->
                 val playing = Audio.nowSurah == s.no && Audio.nowAyah == s.start + idx
                 Row(
@@ -319,7 +319,7 @@ fun MemorizeScreen(i: Int, say: (String) -> Unit, prefs: SharedPreferences, win:
     Audio.curAyah = a
     val titles = listOf("1 • استمع", "2 • ردّد", "3 • تذكّر", "4 • رتّب", "5 • احفظ")
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().vScroll(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (showDone) {
             LaunchedEffect(Unit) { say("الحَمْدُ لِلَّه، أَتْمَمْتَ حِفْظَ ${s.name}") }
             Text("🏆", fontSize = 100.sp)
@@ -380,7 +380,7 @@ fun SurahQuizScreen(i: Int, say: (String) -> Unit, win: () -> Unit, prefs: Share
     var wrong by remember(round) { mutableStateOf(setOf<String>()) }
     val ws = wordsOf(q.first)
     val answer = ws[q.second]
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().vScroll(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("أَكْمِلِ الكَلِمَةَ النَّاقِصَة", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Plum)
         Spacer(Modifier.height(12.dp))
         AyahCard(ws.mapIndexed { idx, w -> if (idx == q.second) "؟؟؟" else w }.joinToString(" "))
