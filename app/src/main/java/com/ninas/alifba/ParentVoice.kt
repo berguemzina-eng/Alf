@@ -240,7 +240,7 @@ fun ParentVoiceScreen(onBack: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().vScroll(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(Modifier.fillMaxWidth()) {
@@ -260,7 +260,7 @@ fun ParentVoiceScreen(onBack: () -> Unit) {
             Text("نصائح: مكان هادئ، الهاتف قريب من فمك، تكلّم ببطء ووضوح وبفرح كأنك تكلّم طفلك.", fontSize = 14.sp, color = Color.Gray)
         }
 
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().hScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Choice("الكل", group == null) { group = null; idx = 0 }
             for (g in groups) {
                 Choice(g, group == g) { group = g; idx = 0 }
