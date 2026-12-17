@@ -57,7 +57,7 @@ fun HarakatScreen(say: (String) -> Unit, win: () -> Unit) {
 private fun HarakatLesson(say: (String) -> Unit) {
     var sel by remember { mutableIntStateOf(0) }
     val letter = HLETTERS[sel].toString()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().vScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("اخْتَرْ حَرْفًا ثُمَّ اضْغَطْ عَلَى كُلِّ حَرَكَةٍ لِتَسْمَعَهَا", Modifier.fillMaxWidth(), fontSize = 16.sp, color = Plum, textAlign = TextAlign.Center)
         for (row in HLETTERS.indices.toList().chunked(5)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
