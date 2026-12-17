@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
-// الرحلة التعليمية: الحروف مراحل تُفتح بالترتيب، ولكل حرف درس من ٤ خطوات
+// الرحلة التعليمية: الحروف مراحل تُفتح بالترتيب، ولكل حرف درس من 4 خطوات
 object Journey {
     // عدد الحروف التي أتمّتها الطفلة (المرحلة التالية المفتوحة = هذا الرقم)
     fun done(prefs: SharedPreferences): Int = prefs.getInt("jr_done", 0).coerceIn(0, LETTERS.size)
@@ -73,7 +73,7 @@ fun JourneyScreen(prefs: SharedPreferences, say: (String) -> Unit, open: (Int) -
     LaunchedEffect(Unit) {
         say(if (done == 0) "هَيَّا نَبْدَأُ الرِّحْلَة" else "هَيَّا نُكْمِلُ الرِّحْلَة")
     }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+    MLazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             Column(
                 Modifier.fillMaxWidth().glass(24.dp).padding(16.dp),
@@ -168,7 +168,7 @@ fun LessonScreen(i: Int, prefs: SharedPreferences, say: (String) -> Unit, win: (
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().vScroll(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -325,7 +325,7 @@ fun LetterReviewScreen(prefs: SharedPreferences, say: (String) -> Unit, win: () 
             round += 1
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().vScroll(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("${round + 1} / $total", fontSize = 18.sp, color = Muted)
         ProgressBar(round.toFloat() / total, Blue)
         Pill(listenLabel()) { say("أَيْنَ حَرْفُ... ${letterName(target)}") }
@@ -374,7 +374,7 @@ fun StoryScreen(list: List<Story>, i: Int, say: (String) -> Unit, win: () -> Uni
         }
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().vScroll(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
