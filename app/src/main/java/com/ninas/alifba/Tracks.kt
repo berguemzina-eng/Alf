@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
-// رحلات إضافية بعد الحروف: ٠ أشكال الحروف، ١ الحركات، ٢ الكلمات
+// رحلات إضافية بعد الحروف: 0 أشكال الحروف، 1 الحركات، 2 الكلمات
 class TItem(val show: String, val speak: String, val caption: String = "")
 class TQuestion(val promptSay: String, val promptShow: String, val options: List<String>, val answer: Int)
 class TLevel(val node: String, val title: String, val learn: List<TItem>, val questions: List<TQuestion>)
@@ -109,7 +109,7 @@ fun TrackScreen(k: Int, prefs: SharedPreferences, say: (String) -> Unit, open: (
     val done = remember(k) { Tracks.done(prefs, k) }
     val n = Tracks.size(k)
     val offsets = listOf(0, 70, 130, 70)
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+    MLazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             Column(Modifier.fillMaxWidth().glass(24.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${Tracks.emojis[k]} رحلة ${Tracks.titles[k]}", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Teal)
@@ -146,7 +146,7 @@ fun TrackScreen(k: Int, prefs: SharedPreferences, say: (String) -> Unit, open: (
 @Composable
 fun TrackLessonScreen(k: Int, i: Int, prefs: SharedPreferences, say: (String) -> Unit, win: () -> Unit, back: () -> Unit, next: (Int) -> Unit) {
     val lv = remember(k, i) { Tracks.level(k, i) }
-    // ٠ = تعلّم، ١..n = الأسئلة، n+1 = النهاية
+    // 0 = تعلّم، 1..n = الأسئلة، n+1 = النهاية
     var step by remember(k, i) { mutableIntStateOf(0) }
     val nq = lv.questions.size
     var wrong by remember(k, i, step) { mutableStateOf(setOf<Int>()) }
@@ -172,7 +172,7 @@ fun TrackLessonScreen(k: Int, i: Int, prefs: SharedPreferences, say: (String) ->
         }
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().vScroll(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
