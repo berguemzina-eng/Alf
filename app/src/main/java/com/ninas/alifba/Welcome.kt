@@ -65,7 +65,7 @@ fun WelcomeScreen(prefs: SharedPreferences, say: (String) -> Unit, done: (Boolea
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        Modifier.fillMaxSize().vScroll().padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
     ) {
