@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun CardsScreen(deck: Int, open: (Int) -> Unit) {
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    MLazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         itemsIndexed(DECKS[deck].items) { i, it ->
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).focusClick { open(i) }.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -70,7 +70,7 @@ fun CardScreen(deck: Int, i: Int, say: (String) -> Unit, win: () -> Unit, open: 
     val cardLine = if (night) Color(0xFF6E57C8) else Color(0xFF7CC6A4)
     val titleCol = if (night) Gold else Teal
     val textCol = if (night) Color(0xFFEDE6FA) else Plum
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().vScroll(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(c.emoji, Modifier.padding(vertical = 16.dp), fontSize = 100.sp)
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(cardBg).border(3.dp, cardLine, RoundedCornerShape(28.dp)).padding(20.dp),
