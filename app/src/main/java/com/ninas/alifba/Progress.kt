@@ -280,7 +280,7 @@ fun AchievementsScreen(prefs: SharedPreferences, stars: Int) {
     val badges = Progress.badges(prefs, stars)
     val wins = Progress.todayWins(prefs).coerceAtMost(Progress.DAILY_GOAL)
     val ctx = LocalContext.current
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().vScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         var gate by remember { mutableStateOf(false) }
         if (gate) {
             ParentGate(onPass = {
@@ -364,7 +364,7 @@ fun AchievementsScreen(prefs: SharedPreferences, stars: Int) {
 @Composable
 fun ReviewScreen(prefs: SharedPreferences, open: (Int) -> Unit) {
     val due = Progress.due(prefs)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().vScroll(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             "المُرَاجَعَةُ فِي مَوَاعِيدِهَا تُثَبِّتُ الحِفْظَ. كُلَّمَا أَجَبْتَ صَحِيحًا تَبَاعَدَتِ المُرَاجَعَةُ التَّالِيَة.",
             Modifier.fillMaxWidth(), fontSize = 16.sp, lineHeight = 26.sp, color = Plum, textAlign = TextAlign.Center
@@ -402,7 +402,7 @@ fun ReviewScreen(prefs: SharedPreferences, open: (Int) -> Unit) {
 @Composable
 fun HabitsScreen(prefs: SharedPreferences, win: () -> Unit) {
     var done by remember { mutableStateOf(Progress.habitsDone(prefs)) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().vScroll(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             "اضْغَطْ عَلَى مَا فَعَلْتَهُ اليَوْم، وَلِكُلِّ عَادَةٍ نَجْمَة ⭐",
             Modifier.fillMaxWidth(), fontSize = 17.sp, color = Plum, textAlign = TextAlign.Center
@@ -438,7 +438,7 @@ fun StickersScreen(prefs: SharedPreferences) {
     var got by remember { mutableIntStateOf(-1) }
     val wins = Progress.todayWins(prefs).coerceAtMost(Progress.DAILY_GOAL)
     val canOpen = Progress.canOpenChest(prefs)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().vScroll(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(
             Modifier.fillMaxWidth().glass(28.dp).padding(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)
