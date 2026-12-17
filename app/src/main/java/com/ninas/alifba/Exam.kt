@@ -109,7 +109,7 @@ fun FinalQuizScreen(prefs: SharedPreferences, say: (String) -> Unit, win: () -> 
             say(praise())
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().vScroll(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (finished) {
             val verdict = when {
                 score >= 9 -> "مَا شَاءَ اللَّه! مُمْتَاز 🏆"
