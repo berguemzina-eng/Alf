@@ -86,7 +86,7 @@ fun PinGate(prefs: SharedPreferences, onOk: () -> Unit) {
         else -> "أَعِدْ إِدْخَالَ الرَّمْزِ لِلتَّأْكِيد"
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().vScroll(),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
     ) {
         Text("🔐", fontSize = 60.sp)
@@ -127,7 +127,7 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
     var remOn by remember { mutableStateOf(Reminder.enabled(ctx)) }
     var remH by remember { mutableIntStateOf(Reminder.hour(ctx)) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().vScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             StatBox("🔥", "${Progress.streak(prefs)}", "أَيَّامٌ مُتَتَالِيَة", Modifier.weight(1f))
             StatBox("⭐", "$stars", "نُجُوم", Modifier.weight(1f))
@@ -356,7 +356,7 @@ fun LockOverlay(prefs: SharedPreferences) {
     ) {
         IslamicPattern(Modifier.fillMaxSize())
         Column(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp).verticalScroll(rememberScrollState()),
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp).vScroll(),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
         ) {
             Text("🌙", fontSize = 72.sp)
