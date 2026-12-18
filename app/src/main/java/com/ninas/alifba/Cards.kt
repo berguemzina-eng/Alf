@@ -66,6 +66,14 @@ fun CardScreen(deck: Int, i: Int, say: (String) -> Unit, win: () -> Unit, open: 
         }
     }
     LaunchedEffect(deck, i) { say(itemSpeech(c)) }
+    // زر «فهمت» يظهر بعد أن تنتهي البطاقة من الكلام تقريبًا (المدة من طول النص دون الحركات)، فيرتبط بالاستماع فعلًا
+    val letters = remember(deck, i) { itemSpeech(c).count { !it.isWhitespace() && it != '.' && it !in '\u064B'..'\u0652' && it != '\u0670' } }
+    var ready by remember(deck, i) { mutableStateOf(false) }
+    LaunchedEffect(deck, i) {
+        ready = false
+        kotlinx.coroutines.delay((letters * 95L).coerceIn(3000L, 25000L))
+        ready = true
+    }
     val cardBg = if (night) Color(0xFF2B2A5A) else Color.White
     val cardLine = if (night) Color(0xFF6E57C8) else Color(0xFF7CC6A4)
     val titleCol = if (night) Gold else Teal
@@ -82,7 +90,8 @@ fun CardScreen(deck: Int, i: Int, say: (String) -> Unit, win: () -> Unit, open: 
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Pill(listenLabel()) { say(itemSpeech(c)) }
-            Pill("⭐ فَهِمْت", Rose) { win(); say(praise()); done() }
+            if (ready) Pill("⭐ فَهِمْت", Rose) { win(); say(praise()); done() }
+            else Text("🎧 اسْتَمِعْ أَوَّلًا…", Modifier.padding(horizontal = 10.dp, vertical = 12.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Muted)
         }
         if (night) {
             Spacer(Modifier.height(10.dp))
