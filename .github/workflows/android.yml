@@ -4,6 +4,11 @@ on:
   push:
   workflow_dispatch:
 
+# عند رفع عدة ملفات تباعًا: يُلغى البناء القديم ويبقى الأخير فقط (يمنع التسابق على الإصدار ويوفّر الوقت)
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -79,8 +84,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk alif-ba.apk
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest alif-ba.apk \
-            --title "ألف باء: آخر نسخة" \
-            --notes "آخر نسخة من التطبيق. حمّل الملف alif-ba.apk وثبّته." \
-            --target "$GITHUB_SHA" --latest
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest alif-ba.apk --clobber
+          else
+            gh release create latest alif-ba.apk \
+              --title "ألف باء: آخر نسخة" \
+              --notes "آخر نسخة من التطبيق. حمّل الملف alif-ba.apk وثبّته." \
+              --target "$GITHUB_SHA" --latest
+          fi
