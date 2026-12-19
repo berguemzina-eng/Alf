@@ -46,6 +46,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -220,15 +222,24 @@ fun Modifier.hScroll(): Modifier {
     return this.horizontalScroll(st).mouseDragScroll(st, vertical = false)
 }
 
+// يحفظ مكان التمرير في القوائم الطويلة: تعود الطفلة من صفحة داخلية إلى نفس المكان لا إلى الأعلى
+object ScrollMemory {
+    private val grids = HashMap<String, LazyGridState>()
+    private val lists = HashMap<String, LazyListState>()
+    fun grid(k: String): LazyGridState = grids.getOrPut(k) { LazyGridState() }
+    fun list(k: String): LazyListState = lists.getOrPut(k) { LazyListState() }
+}
+
 // قوائم وشبكات تدعم السحب بالفأرة
 @Composable
 fun MLazyColumn(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    memKey: String? = null,
     content: LazyListScope.() -> Unit
 ) {
-    val st = rememberLazyListState()
+    val st = if (memKey != null) ScrollMemory.list(memKey) else rememberLazyListState()
     LazyColumn(modifier.mouseDragScroll(st), st, contentPadding, verticalArrangement = verticalArrangement, content = content)
 }
 
@@ -239,9 +250,10 @@ fun MLazyGrid(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    memKey: String? = null,
     content: LazyGridScope.() -> Unit
 ) {
-    val st = rememberLazyGridState()
+    val st = if (memKey != null) ScrollMemory.grid(memKey) else rememberLazyGridState()
     LazyVerticalGrid(columns, modifier.mouseDragScroll(st), st, contentPadding, horizontalArrangement = horizontalArrangement, verticalArrangement = verticalArrangement, content = content)
 }
 
