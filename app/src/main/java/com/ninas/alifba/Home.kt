@@ -115,8 +115,8 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("🛒", "المُعَامَلَات", Color(0xFF27AE60), Screen.Cards(22)),
             HomeTile("🧠", "اِخْتِبَارُ الفِقْه", Color(0xFF9B59B6), Screen.FiqhGame)
         )),
-        HomeSection("🔤 أَتَعَلَّم", listOf(
-            HomeTile("🔤", "الحُرُوف", Rose, Screen.Letters),
+        HomeSection("📚 أَتَعَلَّم", listOf(
+            HomeTile("أب", "الحُرُوف", Rose, Screen.Letters),
             HomeTile("🔢", "الأَرْقَام", Orange, Screen.Numbers),
             HomeTile("🐰", "عَالَمُ الكَلِمَات", Green, Screen.Words),
             HomeTile("🔡", "الحَرَكَات", Color(0xFF6C5CE7), Screen.Harakat),
@@ -125,7 +125,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("🗓️", "الشُّهُور", Color(0xFF9B51E0), Screen.Cards(11)),
             HomeTile("😊", "مَشَاعِرِي", Color(0xFFE67E22), Screen.Cards(12)),
             HomeTile("🖌️", "التَّلْوِين", Color(0xFFE91E8C), Screen.Coloring),
-            HomeTile("🔠", "تَلْوِينُ الحُرُوفِ وَالأَرْقَام", Color(0xFF8E44AD), Screen.ColoringLetters)
+            HomeTile("🖍️", "تَلْوِينُ الحُرُوفِ وَالأَرْقَام", Color(0xFF8E44AD), Screen.ColoringLetters)
         )),
         HomeSection("🎮 أَلْعَبُ وَأَتَحَدَّى", listOf(
             HomeTile("🎮", "الأَلْعَاب", Blue, Screen.Games),
@@ -164,14 +164,14 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
     val little = Age.isLittle()
     val cc = UiPrefs.cols(if (little) 2 else 3)
     val littleSection = HomeSection("🧸 صَغِيرَتِي", listOf(
-        HomeTile("🔤", "الحُرُوف", Rose, Screen.Letters),
+        HomeTile("أب", "الحُرُوف", Rose, Screen.Letters),
         HomeTile("🔢", "الأَرْقَام", Orange, Screen.Numbers),
         HomeTile("🐰", "عَالَمُ الكَلِمَات", Green, Screen.Words),
         HomeTile("🤲", "الأَدْعِيَة", Color(0xFF2E7D6B), Screen.Cards(1)),
         HomeTile("📖", "القُرْآنُ الكَرِيم", Teal, Screen.Quran),
         HomeTile("✏️", "الرَّسْم", Brown, Screen.Draw),
         HomeTile("🖌️", "التَّلْوِين", Color(0xFFE91E8C), Screen.Coloring),
-        HomeTile("🔠", "تَلْوِينُ الحُرُوفِ وَالأَرْقَام", Color(0xFF8E44AD), Screen.ColoringLetters),
+        HomeTile("🖍️", "تَلْوِينُ الحُرُوفِ وَالأَرْقَام", Color(0xFF8E44AD), Screen.ColoringLetters),
         HomeTile("📿", "المِسْبَحَة", Color(0xFF00897B), Screen.Tasbih),
         HomeTile("🎶", "الأَنَاشِيد", Color(0xFFE84393), Screen.Nasheed),
         HomeTile("👨‍👩‍👧", "عَائِلَتِي", Color(0xFFE84393), Screen.MyFamily),
