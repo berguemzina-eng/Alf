@@ -96,6 +96,8 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("💧", "الوُضُوءُ خُطْوَةً خُطْوَة", Color(0xFF2E86AB), Screen.Steps(0)),
             HomeTile("🕋", "الصَّلَاةُ خُطْوَةً خُطْوَة", Color(0xFF3B6E5F), Screen.Steps(1)),
             HomeTile("🎶", "الأَنَاشِيد", Color(0xFFE84393), Screen.Nasheed),
+            HomeTile("🙏", "دَفْتَرُ الشُّكْر", Color(0xFFC0703A), Screen.Thanks),
+            HomeTile("⏳", "الأَنْبِيَاءُ بِالتَّرْتِيب", Color(0xFF6C5CE7), Screen.Timeline),
             HomeTile("🕋", "أَرْكَانُ الإِسْلَام", Color(0xFF1B7F5C), Screen.Cards(33)),
             HomeTile("🌟", "أَرْكَانُ الإِيمَان", Color(0xFF7B5EA7), Screen.Cards(34)),
             HomeTile("📜", "أَحَادِيثُ جَمِيلَة", Color(0xFFB86B00), Screen.Cards(35)),
@@ -141,6 +143,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
         HomeTile("🤝", "الجَارُ وَالصَّدِيق", Color(0xFF16A085), Screen.Cards(38)),
         HomeTile("🕌", "آدَابُ المَسْجِد", Color(0xFF3B6E5F), Screen.Cards(39)),
         HomeTile("🤔", "مَاذَا أَفْعَل؟", Color(0xFFD35400), Screen.Choices),
+        HomeTile("❓", "لِمَاذَا؟", Color(0xFF2980B9), Screen.Cards(48)),
         HomeTile("💪", "جِسْمِي وَصِحَّتِي", Color(0xFFE74C3C), Screen.Cards(29)),
         HomeTile("🛡️", "سَلَامَتِي", Color(0xFFF39C12), Screen.Cards(30))
     ))
