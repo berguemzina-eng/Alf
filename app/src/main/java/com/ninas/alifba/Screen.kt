@@ -107,6 +107,11 @@ sealed interface Screen {
     data object MistakeReview : Screen
     data object Coloring : Screen
     data object Tasbih : Screen
+    data class Steps(val k: Int) : Screen
+    data object Choices : Screen
+    data object Nasheed : Screen
+    data object Simon : Screen
+    data object SlidePuzzle : Screen
     data object ColoringLetters : Screen
     data object MyFamily : Screen
     data object FamilyWho : Screen
