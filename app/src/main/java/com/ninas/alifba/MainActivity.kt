@@ -540,6 +540,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
         is Screen.Occasions -> "المناسبات"
         is Screen.MistakeReview -> "تدريب أخطائي"
         is Screen.Coloring -> "التلوين"
+        is Screen.ColoringLetters -> "تلوين الحروف والأرقام"
         is Screen.MyFamily -> "عائلتي"
         is Screen.FamilyWho -> "من هذا؟"
         is Screen.RiddleGame -> "ألغاز"
@@ -633,6 +634,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.Occasions -> OccasionsScreen { screen = it }
             is Screen.MistakeReview -> MistakeReviewScreen(say, win)
             is Screen.Coloring -> ColoringScreen(prefs, say, win)
+            is Screen.ColoringLetters -> ColoringLettersScreen(prefs, say, win)
             is Screen.MyFamily -> MyFamilyScreen(say) { screen = it }
             is Screen.FamilyWho -> FamilyWhoScreen(say, win)
             is Screen.RiddleGame -> RiddleGameScreen(say, win)
