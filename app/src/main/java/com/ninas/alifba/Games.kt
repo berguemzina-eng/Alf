@@ -44,7 +44,9 @@ fun GamesScreen(go: (Screen) -> Unit) {
         GameTile("🧠", "أَلْغَاز", Orange, Screen.RiddleGame),
         GameTile("👨‍👩‍👧", "لَعِبٌ مَعَ وَالِدَيَّ", Teal, Screen.FamilyPlay),
         GameTile("👂", "مَنْ هَذَا؟", Rose, Screen.FamilyWho),
-        GameTile("🎯", "تَدْرِيبُ أَخْطَائِي", Green, Screen.MistakeReview)
+        GameTile("🎯", "تَدْرِيبُ أَخْطَائِي", Green, Screen.MistakeReview),
+        GameTile("🧠", "تَذَكَّرِ التَّرْتِيب", Teal, Screen.Simon),
+        GameTile("🧩", "لُغْزُ الأَرْقَام", Blue, Screen.SlidePuzzle)
     )
     MLazyGrid(GridCells.Fixed(UiPrefs.cols(3)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         itemsIndexed(tiles) { _, t ->
