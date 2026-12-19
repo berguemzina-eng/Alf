@@ -106,6 +106,7 @@ sealed interface Screen {
     data object Occasions : Screen
     data object MistakeReview : Screen
     data object Coloring : Screen
+    data object ColoringLetters : Screen
     data object MyFamily : Screen
     data object FamilyWho : Screen
     data object RiddleGame : Screen
