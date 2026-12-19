@@ -27,7 +27,7 @@ fun GamesScreen(go: (Screen) -> Unit) {
     val tiles = listOf(
         GameTile("🎨", "الأَلْوَان", Teal, Screen.ColorGame),
         GameTile("🔢", "الأَرْقَام", Orange, Screen.NumberGame),
-        GameTile("🔤", "الحُرُوف", Rose, Screen.LetterQuiz),
+        GameTile("أب", "الحُرُوف", Rose, Screen.LetterQuiz),
         GameTile("🐰", "الكَلِمَات", Green, Screen.WordQuiz),
         GameTile("➕", "الحِسَاب", Blue, Screen.MathGame),
         GameTile("🧩", "رَكِّبِ الكَلِمَة", Teal, Screen.WordBuilder),
