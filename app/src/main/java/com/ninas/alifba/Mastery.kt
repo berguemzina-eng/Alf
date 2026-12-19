@@ -12,7 +12,7 @@ object Mastery {
         prefs.getStringSet(key, emptySet()) ?: emptySet()
 
     private fun add(prefs: SharedPreferences, key: String, v: String) {
-        val cur = seen(prefs)
+        val cur = seen(prefs, key)
         if (v in cur) return
         val next = HashSet(cur)
         next.add(v)
