@@ -108,5 +108,6 @@ val DECKS = listOf(
     Deck("أَصْوَاتُ الحَيَوَانَات", "🔊", ANIMAL_SOUNDS),
     Deck("جُمَلٌ مُفِيدَة", "💬", PHRASES),
     Deck("أَيْنَ الشَّيْء؟", "📍", PLACE_WORDS),
-    Deck("الأَعْدَادُ التَّرْتِيبِيَّة", "🥇", ORDINALS)
+    Deck("الأَعْدَادُ التَّرْتِيبِيَّة", "🥇", ORDINALS),
+    Deck("لِمَاذَا؟", "🤔", WHY_CARDS)
 )
