@@ -33,7 +33,7 @@ private const val NON_JOINING = "اأإآدذرزوؤ"
 
 object Tracks {
     val titles = listOf("أشكال الحروف", "الحركات", "الكلمات")
-    val emojis = listOf("🔠", "🔡", "🐰")
+    val emojis = listOf("أ", "ب", "🐰")
 
     fun size(k: Int): Int = when (k) {
         0 -> LETTERS.size
