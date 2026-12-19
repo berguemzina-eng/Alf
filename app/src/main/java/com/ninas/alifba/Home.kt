@@ -220,6 +220,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
                 Text("➜", fontSize = 24.sp, color = Color.White)
             }
         }
+        item(span = { GridItemSpan(cc) }) { MissionCard(prefs) }
         if (last in SURAHS.indices) {
             item(span = { GridItemSpan(cc) }) { ContinueCard(prefs, last) { go(Screen.Memorize(last)) } }
         }
