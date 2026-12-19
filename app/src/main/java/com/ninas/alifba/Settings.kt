@@ -51,13 +51,13 @@ fun SettingsScreen(say: (String) -> Unit, prefs: SharedPreferences, openParent: 
                 Choice("👦 وَلَد", !Cfg.girl) { setGender(false); say(TEST) }
             }
         }
-        SettingCard("🔠 حَجْمُ الخَطّ") {
+        SettingCard("🔎 حَجْمُ الخَطّ") {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Choice("🔠 كَبِير", UiPrefs.bigText) {
+                Choice("🔎 كَبِير", UiPrefs.bigText) {
                     UiPrefs.bigText = true
                     prefs.edit().putBoolean("bigtext", true).apply()
                 }
-                Choice("🔤 عَادِي", !UiPrefs.bigText) {
+                Choice("👌 عَادِي", !UiPrefs.bigText) {
                     UiPrefs.bigText = false
                     prefs.edit().putBoolean("bigtext", false).apply()
                 }
