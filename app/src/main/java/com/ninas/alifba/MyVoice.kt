@@ -19,7 +19,7 @@ object MyVoice {
         ctx = c.applicationContext
     }
 
-    private fun fileOf(key: String): File? {
+    fun fileOf(key: String): File? {
         val c = ctx ?: return null
         return File(File(c.filesDir, "mine${Profiles.active(c)}"), "my_$key.m4a")
     }
