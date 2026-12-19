@@ -425,9 +425,29 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
         prefs.edit().putInt("stars", stars).apply()
         Progress.addWin(prefs)
     }
+    // سجلّ التنقّل: زر الرجوع يعيد الطفلة إلى الصفحة التي كانت فيها قبل هذه، أينما كانت
+    val history = remember { mutableStateListOf<Screen>() }
+    var lastScreen by remember { mutableStateOf<Screen>(Screen.Home) }
+    var goingBack by remember { mutableStateOf(false) }
+    LaunchedEffect(screen) {
+        if (screen == Screen.Home) {
+            history.clear()
+        } else if (goingBack) {
+            goingBack = false
+        } else if (lastScreen::class != screen::class) {
+            history.add(lastScreen)
+            if (history.size > 30) history.removeAt(0)
+        }
+        lastScreen = screen
+    }
     val back: () -> Unit = {
         Audio.stop()
-        screen = when (val s = screen) {
+        while (history.isNotEmpty() && history.last() == screen) history.removeAt(history.lastIndex)
+        if (history.isNotEmpty()) {
+            val p = history.removeAt(history.lastIndex)
+            goingBack = true
+            screen = p
+        } else screen = when (val s = screen) {
             is Screen.Trace -> Screen.Letters
             is Screen.Parent -> Screen.Settings
             is Screen.WordCat -> Screen.Words
@@ -578,14 +598,27 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
     Column(Modifier.focusProperties { canFocus = !underBlocked }.align(Alignment.TopCenter).fillMaxHeight().widthIn(max = if (UiPrefs.tv) 3000.dp else 640.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).then(if (UiPrefs.tv) Modifier.padding(horizontal = 26.dp, vertical = 8.dp) else Modifier).padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = if (showDock) 90.dp else 14.dp)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             if (screen != Screen.Home) {
-                Box(
-                    Modifier.size(48.dp).bounceClick { back() }
-                        .semantics { role = Role.Button; contentDescription = "رجوع" }
-                        .softShadow(8.dp, CircleShape, ambientColor = Teal.copy(alpha = 0.3f), spotColor = Teal.copy(alpha = 0.5f))
-                        .clip(CircleShape).background(Brush.linearGradient(listOf(Teal, Color(0xFFB85E97)))),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("➜", color = Color.White, fontSize = 24.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(48.dp).bounceClick { back() }
+                            .semantics { role = Role.Button; contentDescription = "رجوع" }
+                            .softShadow(8.dp, CircleShape, ambientColor = Teal.copy(alpha = 0.3f), spotColor = Teal.copy(alpha = 0.5f))
+                            .clip(CircleShape).background(Brush.linearGradient(listOf(Teal, Color(0xFFB85E97)))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("➜", color = Color.White, fontSize = 24.sp)
+                    }
+                    if (!showDock) {
+                        Box(
+                            Modifier.size(48.dp).bounceClick { Audio.stop(); screen = Screen.Home }
+                                .semantics { role = Role.Button; contentDescription = "الرئيسية" }
+                                .softShadow(8.dp, CircleShape, ambientColor = Teal.copy(alpha = 0.3f), spotColor = Teal.copy(alpha = 0.5f))
+                                .clip(CircleShape).background(Color.White.copy(alpha = 0.92f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("🏠", fontSize = 24.sp)
+                        }
+                    }
                 }
             } else Spacer(Modifier.size(48.dp))
             Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = if (isNightScreen(screen)) Gold else Teal)
