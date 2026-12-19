@@ -95,8 +95,11 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("📿", "المِسْبَحَة", Color(0xFF00897B), Screen.Tasbih),
             HomeTile("💧", "الوُضُوءُ خُطْوَةً خُطْوَة", Color(0xFF2E86AB), Screen.Steps(0)),
             HomeTile("🕋", "الصَّلَاةُ خُطْوَةً خُطْوَة", Color(0xFF3B6E5F), Screen.Steps(1)),
-            HomeTile("🤔", "مَاذَا أَفْعَل؟", Color(0xFFD35400), Screen.Choices),
-            HomeTile("🎶", "الأَنَاشِيد", Color(0xFFE84393), Screen.Nasheed)
+            HomeTile("🎶", "الأَنَاشِيد", Color(0xFFE84393), Screen.Nasheed),
+            HomeTile("🕋", "أَرْكَانُ الإِسْلَام", Color(0xFF1B7F5C), Screen.Cards(33)),
+            HomeTile("🌟", "أَرْكَانُ الإِيمَان", Color(0xFF7B5EA7), Screen.Cards(34)),
+            HomeTile("📜", "أَحَادِيثُ جَمِيلَة", Color(0xFFB86B00), Screen.Cards(35)),
+            HomeTile("🐘", "حَيَوَانَاتٌ فِي القُرْآن", Color(0xFF2E7D6B), Screen.Cards(36))
         )),
         HomeSection("⚖️ فِقْهِي (المَذْهَبُ المَالِكِيّ)", listOf(
             HomeTile("🧓", "أُصُولُ مَذْهَبِي", Color(0xFF7A4B2A), Screen.Cards(14)),
@@ -120,12 +123,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("🗓️", "الشُّهُور", Color(0xFF9B51E0), Screen.Cards(11)),
             HomeTile("😊", "مَشَاعِرِي", Color(0xFFE67E22), Screen.Cards(12)),
             HomeTile("🖌️", "التَّلْوِين", Color(0xFFE91E8C), Screen.Coloring),
-            HomeTile("🔠", "تَلْوِينُ الحُرُوفِ وَالأَرْقَام", Color(0xFF8E44AD), Screen.ColoringLetters),
-            HomeTile("↔️", "الأَضْدَاد", Color(0xFF16A085), Screen.Cards(28)),
-            HomeTile("💪", "جِسْمِي وَصِحَّتِي", Color(0xFFE74C3C), Screen.Cards(29)),
-            HomeTile("🛡️", "سَلَامَتِي", Color(0xFFF39C12), Screen.Cards(30)),
-            HomeTile("🌍", "عَجَائِبُ خَلْقِ اللَّه", Color(0xFF27AE60), Screen.Cards(31)),
-            HomeTile("🏙️", "أَمَاكِنُ حَوْلِي", Color(0xFF2980B9), Screen.Cards(32))
+            HomeTile("🔠", "تَلْوِينُ الحُرُوفِ وَالأَرْقَام", Color(0xFF8E44AD), Screen.ColoringLetters)
         )),
         HomeSection("🎮 أَلْعَبُ وَأَتَحَدَّى", listOf(
             HomeTile("🎮", "الأَلْعَاب", Blue, Screen.Games),
@@ -137,6 +135,28 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("🎁", "المُلْصَقَات", Color(0xFFD35400), Screen.Stickers)
         ))
     )
+    val manners = HomeSection("🌸 أَخْلَاقِي وَآدَابِي", listOf(
+        HomeTile("🌸", "أَخْلَاقِي", Rose, Screen.Cards(7)),
+        HomeTile("💎", "قِيَمٌ جَمِيلَة", Color(0xFF8E44AD), Screen.Cards(37)),
+        HomeTile("🤝", "الجَارُ وَالصَّدِيق", Color(0xFF16A085), Screen.Cards(38)),
+        HomeTile("🕌", "آدَابُ المَسْجِد", Color(0xFF3B6E5F), Screen.Cards(39)),
+        HomeTile("🤔", "مَاذَا أَفْعَل؟", Color(0xFFD35400), Screen.Choices),
+        HomeTile("💪", "جِسْمِي وَصِحَّتِي", Color(0xFFE74C3C), Screen.Cards(29)),
+        HomeTile("🛡️", "سَلَامَتِي", Color(0xFFF39C12), Screen.Cards(30))
+    ))
+    val language = HomeSection("🗣️ لُغَتِي العَرَبِيَّة", listOf(
+        HomeTile("↔️", "الأَضْدَاد", Color(0xFF16A085), Screen.Cards(28)),
+        HomeTile("🔢", "المُفْرَدُ وَالمُثَنَّى وَالجَمْع", Color(0xFF2980B9), Screen.Cards(40)),
+        HomeTile("👫", "المُذَكَّرُ وَالمُؤَنَّث", Color(0xFFE84393), Screen.Cards(41)),
+        HomeTile("🙋", "الضَّمَائِر", Color(0xFF8E44AD), Screen.Cards(42)),
+        HomeTile("🏃", "أَفْعَالِي اليَوْمِيَّة", Color(0xFFE67E22), Screen.Cards(43)),
+        HomeTile("🔊", "أَصْوَاتُ الحَيَوَانَات", Color(0xFF27AE60), Screen.Cards(44)),
+        HomeTile("💬", "جُمَلٌ مُفِيدَة", Color(0xFF6C5CE7), Screen.Cards(45)),
+        HomeTile("📍", "أَيْنَ الشَّيْء؟", Color(0xFF3B6E5F), Screen.Cards(46)),
+        HomeTile("🥇", "الأَعْدَادُ التَّرْتِيبِيَّة", Color(0xFFD4A017), Screen.Cards(47)),
+        HomeTile("🌍", "عَجَائِبُ خَلْقِ اللَّه", Color(0xFF27AE60), Screen.Cards(31)),
+        HomeTile("🏙️", "أَمَاكِنُ حَوْلِي", Color(0xFF2980B9), Screen.Cards(32))
+    ))
     val age = Age.value
     val little = Age.isLittle()
     val cc = UiPrefs.cols(if (little) 2 else 3)
@@ -162,10 +182,10 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
         little -> listOf(littleSection)
         age == 6 -> listOf(
             HomeSection(sections[0].title, sections[0].tiles.filterIndexed { i, _ -> i != 9 && i != 10 }),
-            sections[2], sections[3]
+            sections[2], language, manners, sections[3]
         )
-        age == 7 -> listOf(sections[0], sections[2], sections[3])
-        else -> sections
+        age == 7 -> listOf(sections[0], sections[2], language, manners, sections[3])
+        else -> listOf(sections[0], sections[1], sections[2], language, manners, sections[3])
     }
     LaunchedEffect(Unit) {
         if (!greeted) { greeted = true; say("السَّلَامُ عَلَيْكُمْ. بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ") }
