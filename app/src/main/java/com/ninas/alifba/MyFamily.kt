@@ -1,6 +1,7 @@
 package com.ninas.alifba
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -32,7 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 // عائلتي: صور أفراد العائلة مع تسجيل صوت كل واحد منهم، وتُحفظ داخل الجهاز فقط ولا تُرسل إلى أي مكان.
 // الصور في مجلد التطبيق الخاص، والأسماء في إعدادات الطفل الحالي، والأصوات عبر MyVoice (المفتاح fam + رقم الفرد).
@@ -63,8 +68,9 @@ object Family {
         return File(File(c.filesDir, "mine${Profiles.active(c)}"), "fam_$id.jpg")
     }
 
-    private fun load(): List<Member> {
-        val raw = prefs?.getString("fam_list", "") ?: ""
+    private fun load(): List<Member> = parse(prefs?.getString("fam_list", "") ?: "")
+
+    private fun parse(raw: String): List<Member> {
         val out = mutableListOf<Member>()
         for (line in raw.split('\n')) {
             val cut = line.indexOf('|')
@@ -96,6 +102,92 @@ object Family {
         photoFile(id)?.delete()
         stamp += 1
         save(members.filter { it.id != id })
+    }
+
+    // ملف zip واحد فيه الأسماء والصور والأصوات، لإرساله إلى جهاز آخر (التلفاز مثلًا)
+    fun exportZip(): File? {
+        val c = ctx ?: return null
+        if (members.isEmpty()) return null
+        return try {
+            val dir = File(c.cacheDir, "share")
+            dir.mkdirs()
+            val f = File(dir, "alifba_family.zip")
+            ZipOutputStream(f.outputStream().buffered()).use { z ->
+                z.putNextEntry(ZipEntry("names.txt"))
+                z.write(members.joinToString("\n") { "${it.id}|${it.name}" }.toByteArray(Charsets.UTF_8))
+                z.closeEntry()
+                for (m in members) {
+                    val p = photoFile(m.id)
+                    if (p != null && p.exists()) {
+                        z.putNextEntry(ZipEntry("photo_${m.id}.jpg"))
+                        p.inputStream().use { it.copyTo(z) }
+                        z.closeEntry()
+                    }
+                    val key = voiceKey(m.id)
+                    val v = MyVoice.fileOf(key)
+                    if (v != null && MyVoice.has(key)) {
+                        z.putNextEntry(ZipEntry("voice_${m.id}.m4a"))
+                        v.inputStream().use { it.copyTo(z) }
+                        z.closeEntry()
+                    }
+                }
+            }
+            f
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun shareZip(c: Context): Boolean {
+        val f = exportZip() ?: return false
+        return try {
+            val uri = FileProvider.getUriForFile(c, c.packageName + ".fileprovider", f)
+            val i = Intent(Intent.ACTION_SEND)
+            i.type = "application/zip"
+            i.putExtra(Intent.EXTRA_STREAM, uri)
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            c.startActivity(Intent.createChooser(i, "إرسال العائلة"))
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    // يستورد ملف العائلة ويستبدل به العائلة الحالية؛ يقبل أسماء الملفات المعروفة فقط
+    fun importZip(uri: Uri): Boolean {
+        val c = ctx ?: return false
+        return try {
+            var names: String? = null
+            val photos = HashMap<Int, ByteArray>()
+            val voices = HashMap<Int, ByteArray>()
+            val input = c.contentResolver.openInputStream(uri) ?: return false
+            ZipInputStream(input.buffered()).use { z ->
+                while (true) {
+                    val e = z.nextEntry ?: break
+                    val bytes = z.readBytes()
+                    if (bytes.size > 12_000_000) continue
+                    val n = e.name
+                    if (n == "names.txt") names = bytes.toString(Charsets.UTF_8)
+                    else if (Regex("photo_[0-7]\\.jpg").matches(n)) photos[n[6].digitToInt()] = bytes
+                    else if (Regex("voice_[0-7]\\.m4a").matches(n)) voices[n[6].digitToInt()] = bytes
+                }
+            }
+            val list = parse(names ?: return false)
+            if (list.isEmpty()) return false
+            for (m in members) {
+                MyVoice.delete(voiceKey(m.id))
+                photoFile(m.id)?.delete()
+            }
+            for (m in list) {
+                photos[m.id]?.let { b -> photoFile(m.id)?.let { f -> f.parentFile?.mkdirs(); f.writeBytes(b) } }
+                voices[m.id]?.let { b -> MyVoice.fileOf(voiceKey(m.id))?.let { f -> f.parentFile?.mkdirs(); f.writeBytes(b) } }
+            }
+            stamp += 1
+            save(list)
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     fun bitmap(id: Int): ImageBitmap? {
@@ -175,6 +267,13 @@ fun MyFamilyScreen(say: (String) -> Unit, go: (Screen) -> Unit) {
             } else {
                 pending = uri
             }
+        }
+    }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            val ok = Family.importZip(uri)
+            Toast.makeText(ctx, if (ok) "تم استيراد العائلة ✅" else "الملف غير صالح", Toast.LENGTH_LONG).show()
+            tick += 1
         }
     }
     val openPicker: () -> Unit = {
@@ -280,6 +379,18 @@ fun MyFamilyScreen(say: (String) -> Unit, go: (Screen) -> Unit) {
                                 newName = ""
                                 pending = null
                             }
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Pill("📤 إرسال العائلة", Blue) {
+                        if (!Family.shareZip(ctx)) Toast.makeText(ctx, "لا توجد عائلة لإرسالها", Toast.LENGTH_SHORT).show()
+                    }
+                    Pill("📥 استيراد", Teal) {
+                        try {
+                            importer.launch("*/*")
+                        } catch (e: Exception) {
+                            Toast.makeText(ctx, "لا يوجد تطبيق للملفات في هذا الجهاز", Toast.LENGTH_LONG).show()
                         }
                     }
                 }
