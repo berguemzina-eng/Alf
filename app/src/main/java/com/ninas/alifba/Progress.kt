@@ -209,7 +209,7 @@ object Progress {
             Badge("🕌", "عَشْرُ سُوَر", "احْفَظْ 10 سُوَر", mem >= 10),
             Badge("🎯", "هَدَفُ اليَوْم", "أَكْمِلْ هَدَفَ اليَوْم", prefs.getBoolean("b_goal", false)),
             Badge("🎁", "جَامِعُ المُلْصَقَات", "اجْمَعْ 5 مُلْصَقَات", stickersOwned(prefs).size >= 5)
-        )
+        ) + Mastery.badges(prefs)
     }
 }
 
