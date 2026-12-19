@@ -172,7 +172,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
     MLazyGrid(
         GridCells.Fixed(cc), Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(bottom = 12.dp)
+        contentPadding = PaddingValues(bottom = 12.dp), memKey = "home"
     ) {
         item(span = { GridItemSpan(cc) }) {
             Box(
