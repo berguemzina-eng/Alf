@@ -439,6 +439,10 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             if (history.size > 30) history.removeAt(0)
         }
         lastScreen = screen
+        if (Mission.visit(prefs, screen)) {
+            win()
+            say(praise())
+        }
     }
     val back: () -> Unit = {
         Audio.stop()
