@@ -458,7 +458,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.Surah -> Screen.Quran
             is Screen.Memorize -> Screen.Surah(s.i)
             is Screen.SurahQuiz -> Screen.Surah(s.i)
-            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz, is Screen.MathGame, is Screen.WriteWord, is Screen.WordBuilder, is Screen.ReadPick, is Screen.MemoryMatch, is Screen.TraceWord, is Screen.TraceNum, is Screen.TraceHaraka, is Screen.MissingLetter, is Screen.Dictation, is Screen.DayGame, is Screen.FeelGame, is Screen.FiqhGame, is Screen.FamilyPlay, is Screen.RiddleGame, is Screen.Simon, is Screen.SlidePuzzle -> Screen.Games
+            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz, is Screen.MathGame, is Screen.WriteWord, is Screen.WordBuilder, is Screen.ReadPick, is Screen.MemoryMatch, is Screen.TraceWord, is Screen.TraceNum, is Screen.TraceHaraka, is Screen.MissingLetter, is Screen.Dictation, is Screen.DayGame, is Screen.FeelGame, is Screen.FiqhGame, is Screen.FamilyPlay, is Screen.RiddleGame, is Screen.Simon, is Screen.SlidePuzzle, is Screen.DeckQuiz -> Screen.Games
             else -> Screen.Home
         }
     }
@@ -503,6 +503,12 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
     // وسام جديد: نقارن الأوسمة المكتسبة بما رأيناه سابقًا (أول تشغيل يحفظ فقط بدون احتفال)
     var badgeBanner by remember { mutableStateOf<Badge?>(null) }
     LaunchedEffect(stars, screen) {
+        // نسجّل البطاقة أو قسم الكلمات الذي فُتح، ثم نحسب الأوسمة
+        when (val cs = screen) {
+            is Screen.Card -> Mastery.markCard(prefs, cs.deck, cs.i)
+            is Screen.WordCat -> Mastery.markWordCat(prefs, cs.c)
+            else -> {}
+        }
         val all = Progress.badges(prefs, stars)
         val seen = prefs.getString("seen_badges", null)
         if (seen != null) {
@@ -564,6 +570,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
         is Screen.Steps -> if (s.k == 0) "الوضوء خطوة بخطوة" else "الصلاة خطوة بخطوة"
         is Screen.Choices -> "ماذا أفعل؟"
         is Screen.Nasheed -> "الأناشيد"
+        is Screen.DeckQuiz -> "اختبار البطاقات"
         is Screen.Simon -> "تذكر الترتيب"
         is Screen.SlidePuzzle -> "لغز الأرقام"
         is Screen.ColoringLetters -> "تلوين الحروف والأرقام"
@@ -677,6 +684,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.Steps -> StepsScreen(s.k, say, win)
             is Screen.Choices -> ChoicesScreen(say, win)
             is Screen.Nasheed -> NasheedScreen(prefs, say, win)
+            is Screen.DeckQuiz -> DeckQuizScreen(say, win)
             is Screen.Simon -> SimonScreen(say, win)
             is Screen.SlidePuzzle -> SlidePuzzleScreen(say, win)
             is Screen.ColoringLetters -> ColoringLettersScreen(prefs, say, win)
