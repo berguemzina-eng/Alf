@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun LettersScreen(open: (Int) -> Unit) {
-    MLazyGrid(GridCells.Fixed(UiPrefs.cols(4)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    MLazyGrid(GridCells.Fixed(UiPrefs.cols(4)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), memKey = "letters") {
         itemsIndexed(LETTERS) { i, l ->
             Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(Color.White).focusClick { open(i) }, contentAlignment = Alignment.Center) {
                 Text(l.ch, fontSize = 42.sp, fontWeight = FontWeight.Bold, color = Teal)
