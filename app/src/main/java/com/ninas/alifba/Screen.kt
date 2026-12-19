@@ -111,6 +111,9 @@ sealed interface Screen {
     data object Choices : Screen
     data object Nasheed : Screen
     data object DeckQuiz : Screen
+    data object Thanks : Screen
+    data object SortGame : Screen
+    data object Timeline : Screen
     data object Simon : Screen
     data object SlidePuzzle : Screen
     data object ColoringLetters : Screen
