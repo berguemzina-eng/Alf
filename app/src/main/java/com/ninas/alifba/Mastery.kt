@@ -6,7 +6,7 @@ import android.content.SharedPreferences
 
 object Mastery {
     // أرقام المجموعات في DECKS التي لها وسام
-    private val TARGETS = listOf(1, 2, 3, 4, 5, 6, 7, 28, 29, 30, 33, 34, 35, 37, 40, 41, 42)
+    private val TARGETS = listOf(1, 2, 3, 4, 5, 6, 7, 28, 29, 30, 33, 34, 35, 37, 48, 40, 41, 42)
 
     private fun seen(prefs: SharedPreferences, key: String): Set<String> =
         prefs.getStringSet(key, emptySet()) ?: emptySet()
