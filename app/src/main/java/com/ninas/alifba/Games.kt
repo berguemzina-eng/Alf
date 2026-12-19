@@ -48,7 +48,7 @@ fun GamesScreen(go: (Screen) -> Unit) {
         GameTile("🧠", "تَذَكَّرِ التَّرْتِيب", Teal, Screen.Simon),
         GameTile("🧩", "لُغْزُ الأَرْقَام", Blue, Screen.SlidePuzzle)
     )
-    MLazyGrid(GridCells.Fixed(UiPrefs.cols(3)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    MLazyGrid(GridCells.Fixed(UiPrefs.cols(3)), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), memKey = "games") {
         itemsIndexed(tiles) { _, t ->
             Tile(
                 t.emoji, t.label, t.color, Modifier.aspectRatio(1f),
