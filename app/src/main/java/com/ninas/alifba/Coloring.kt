@@ -131,7 +131,7 @@ private fun clStar(cx: Float, cy: Float, ro: Float, ri: Float): ClReg = ClPoly(
 )
 
 private val CL_PICS: List<ClPic> = listOf(
-    ClPic("🕌", "المسجد", listOf(
+    ClPic("🕌", "المَسْجِد", listOf(
         clR(0, 0, 100, 100), clR(0, 82, 100, 18),
         clR(8, 40, 12, 42), clP(listOf(8 to 40, 20 to 40, 14 to 26)),
         clR(80, 40, 12, 42), clP(listOf(80 to 40, 92 to 40, 86 to 26)),
@@ -143,26 +143,26 @@ private val CL_PICS: List<ClPic> = listOf(
         clR(12, 50, 4, 8), clR(84, 50, 4, 8),
         clC(15, 16, 7), clStar(80f, 16f, 7f, 3f)
     )),
-    ClPic("🌙", "الهلال والنجمة", listOf(
+    ClPic("🌙", "الهِلَالُ وَالنَّجْمَة", listOf(
         clR(0, 0, 100, 100),
         ClPoly(clArc(45f, 50f, 30f, 55.3f, 304.7f, 40) + clArc(58f, 50f, 25f, 279.4f, 80.6f, 30)),
         clStar(76f, 50f, 12f, 5f),
         clC(18, 14, 3), clC(82, 18, 2.5), clC(86, 82, 3), clC(14, 86, 2.5), clC(60, 10, 2),
         clStar(28f, 88f, 6f, 2.5f)
     )),
-    ClPic("🌸", "الزهرة", listOf(
+    ClPic("🌸", "الزَّهْرَة", listOf(
         clR(0, 0, 100, 100), clC(86, 14, 8), clR(0, 84, 100, 16),
         clR(48, 52, 4, 34), clO(38, 72, 10, 4.5), clO(62, 66, 10, 4.5)
     ) + (0 until 6).map { k ->
         val a = k * 60f * PI.toFloat() / 180f
         clC(50 + 15 * cos(a), 38 + 15 * sin(a), 11)
     } + listOf(clC(50, 38, 9))),
-    ClPic("🏠", "البيت", listOf(
+    ClPic("🏠", "البَيْت", listOf(
         clR(0, 0, 100, 100), clC(86, 14, 8), clR(0, 80, 100, 20), clC(10, 78, 9),
         clR(66, 24, 8, 20), clR(20, 48, 60, 34), clP(listOf(14 to 48, 86 to 48, 50 to 20)),
         clR(44, 60, 12, 22), clR(27, 56, 12, 12), clR(61, 56, 12, 12)
     )),
-    ClPic("🐟", "السمكة", listOf(
+    ClPic("🐟", "السَّمَكَة", listOf(
         clR(0, 0, 100, 100), clR(0, 90, 100, 10),
         clO(12, 82, 3.5, 14), clO(20, 86, 3, 10), clO(88, 80, 3.5, 15),
         clP(listOf(66 to 50, 90 to 32, 90 to 68)),
@@ -170,18 +170,60 @@ private val CL_PICS: List<ClPic> = listOf(
         clO(46, 50, 26, 17), clO(54, 50, 3, 11), clC(32, 46, 3.5),
         clC(18, 30, 4), clC(12, 18, 3), clC(24, 14, 2.5)
     )),
-    ClPic("🦋", "الفراشة", listOf(
+    ClPic("🦋", "الفَرَاشَة", listOf(
         clR(0, 0, 100, 100), clR(0, 88, 100, 12),
         clO(33, 36, 19, 15), clO(67, 36, 19, 15), clO(37, 64, 13, 12), clO(63, 64, 13, 12),
         clO(50, 50, 4, 22), clC(50, 28, 4.5),
         clC(30, 36, 6), clC(70, 36, 6), clC(36, 64, 4), clC(64, 64, 4),
         clC(14, 80, 6), clC(86, 80, 6)
     )),
-    ClPic("🌳", "الشجرة", listOf(
+    ClPic("🌳", "الشَّجَرَة", listOf(
         clR(0, 0, 100, 100), clC(14, 14, 8), clO(78, 16, 12, 5), clR(0, 80, 100, 20),
         clR(44, 48, 12, 36),
         clC(32, 44, 14), clC(68, 44, 14), clC(50, 34, 22),
         clC(42, 30, 3.5), clC(60, 38, 3.5), clC(50, 20, 3.5), clC(33, 48, 3.5), clC(68, 48, 3.5)
+    )),
+    ClPic("🏮", "الفَانُوس", listOf(
+        clR(0, 0, 100, 100), clR(49, 0, 2, 12),
+        clP(listOf(38 to 22, 62 to 22, 55 to 12, 45 to 12)), clC(50, 10, 3),
+        clR(34, 22, 32, 6), clO(50, 50, 19, 22), clO(50, 50, 8, 15),
+        clR(34, 72, 32, 6), clP(listOf(36 to 78, 64 to 78, 56 to 90, 44 to 90)), clC(50, 93, 3),
+        clC(16, 18, 6), clStar(84f, 20f, 7f, 3f), clStar(18f, 70f, 5f, 2f), clStar(84f, 74f, 5f, 2f)
+    )),
+    ClPic("📖", "المُصْحَف", listOf(
+        clR(0, 0, 100, 100), clP(listOf(28 to 88, 72 to 88, 78 to 98, 22 to 98)),
+        clP(listOf(10 to 28, 50 to 35, 90 to 28, 90 to 80, 50 to 87, 10 to 80)),
+        clP(listOf(14 to 32, 48 to 38, 48 to 78, 14 to 72)), clP(listOf(52 to 38, 86 to 32, 86 to 72, 52 to 78)),
+        clR(48, 38, 4, 40), clC(30, 52, 6), clC(70, 52, 6),
+        clStar(50f, 14f, 9f, 4f), clC(86, 14, 6)
+    )),
+    ClPic("🟩", "سَجَّادَةُ الصَّلَاة", listOf(
+        clR(0, 0, 100, 100), clR(26, 10, 48, 6), clR(10, 88, 80, 6),
+        clP(listOf(24 to 18, 76 to 18, 88 to 86, 12 to 86)), clP(listOf(32 to 26, 68 to 26, 78 to 78, 22 to 78)),
+        ClPoly(listOf(40f to 72f, 40f to 52f) + clArc(50f, 52f, 10f, 180f, 360f, 8) + listOf(60f to 52f, 60f to 72f)),
+        clC(50, 34, 4), clStar(14f, 14f, 5f, 2f), clStar(86f, 14f, 5f, 2f)
+    )),
+    ClPic("📿", "المِسْبَحَة", listOf(
+        listOf(clR(0, 0, 100, 100), clStar(50f, 46f, 10f, 4f)) +
+            (0 until 15).map { k ->
+                val a = (90f + 24f * (k + 0.5f)) * PI.toFloat() / 180f
+                clC(50 + 30 * cos(a), 46 + 30 * sin(a), 5.5)
+            } +
+            listOf(clC(50, 76, 7), clP(listOf(45 to 83, 55 to 83, 58 to 99, 42 to 99)))
+    ).flatten()),
+    ClPic("🕋", "الكَعْبَةُ المُشَرَّفَة", listOf(
+        clR(0, 0, 100, 100), clR(0, 76, 100, 24), clC(14, 16, 7), clStar(84f, 14f, 6f, 2.5f),
+        clP(listOf(22 to 40, 40 to 32, 80 to 32, 62 to 40)),
+        clP(listOf(62 to 40, 80 to 32, 80 to 72, 62 to 80)), clR(22, 40, 40, 40),
+        clR(22, 50, 40, 6), clP(listOf(62 to 50, 80 to 42, 80 to 48, 62 to 56)), clR(34, 62, 10, 18)
+    )),
+    ClPic("🌴", "النَّخْلَة", listOf(
+        clR(0, 0, 100, 100), clC(84, 14, 8), clR(0, 84, 100, 16),
+        clP(listOf(46 to 84, 54 to 84, 52 to 36, 48 to 36)),
+        clP(listOf(50 to 36, 24 to 18, 6 to 30, 26 to 30)), clP(listOf(50 to 36, 76 to 18, 94 to 30, 74 to 30)),
+        clP(listOf(50 to 36, 40 to 10, 50 to 4, 60 to 10)),
+        clP(listOf(50 to 36, 30 to 40, 12 to 54, 34 to 48)), clP(listOf(50 to 36, 70 to 40, 88 to 54, 66 to 48)),
+        clC(46, 40, 3.5), clC(54, 40, 3.5), clC(50, 46, 3.5)
     ))
 )
 
@@ -313,13 +355,14 @@ fun ColoringScreen(prefs: SharedPreferences, say: (String) -> Unit, win: () -> U
     LaunchedEffect(Unit) {
         if (UiPrefs.tv) { delay(1000); runCatching { focus.requestFocus() } }
     }
+    LaunchedEffect(pi) { say(pic.name) }
     val paint: (Int) -> Unit = { i ->
         val before = fills.values.count { it != Color.White }
         fills[i] = color
         Sfx.play("pop")
         val after = fills.values.count { it != Color.White }
         if (before < need && after >= need) {
-            say(praise())
+            say("${pic.name}. ${praise()}")
             if (clFirstToday(prefs, "pic$pi")) win()
         }
     }
@@ -335,7 +378,15 @@ fun ColoringScreen(prefs: SharedPreferences, say: (String) -> Unit, win: () -> U
                 ) { Text(p.emoji, fontSize = 28.sp) }
             }
         }
-        Text("${pic.name}: اختر لونًا ثم المس جزءًا من الرسم", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Plum, textAlign = TextAlign.Center)
+        // الاسم كبير ومشكول وتسمعه الطفلة، فتتعلمه أثناء التلوين (الضغط عليه يعيد نطقه)
+        Row(
+            Modifier.focusClick { say(pic.name) }.padding(horizontal = 12.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(pic.name, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Teal, textAlign = TextAlign.Center)
+            Text("🔊", fontSize = 24.sp)
+        }
+        Text("اختر لونًا ثم المس جزءًا من الرسم", fontSize = 15.sp, color = Muted, textAlign = TextAlign.Center)
         if (UiPrefs.tv) {
             Row(
                 Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp),
