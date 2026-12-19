@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun CardsScreen(deck: Int, open: (Int) -> Unit) {
-    MLazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    MLazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), memKey = "cards$deck") {
         itemsIndexed(DECKS[deck].items) { i, it ->
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).focusClick { open(i) }.padding(horizontal = 16.dp, vertical = 12.dp),
