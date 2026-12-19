@@ -579,9 +579,9 @@ fun SectionTitle(text: String) {
 class DockItem(val emoji: String, val label: String, val to: Screen)
 
 val DOCK_ITEMS = listOf(
-    DockItem("🏠", "الرئيسية", Screen.Home),
     DockItem("📖", "القرآن", Screen.Quran),
     DockItem("🎮", "الألعاب", Screen.Games),
+    DockItem("🏠", "الرئيسية", Screen.Home),
     DockItem("🏅", "إنجازاتي", Screen.Achievements),
     DockItem("⚙️", "الإعدادات", Screen.Settings)
 )
