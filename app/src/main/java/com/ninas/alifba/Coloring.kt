@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -192,12 +194,23 @@ private fun clFirstToday(prefs: SharedPreferences, id: String): Boolean {
     return first
 }
 
+// دائرة لون تُرسم مباشرة (بلا تحجيم ولا قصّ) حتى لا تختفي، وإطارها يتغير عند التركيز بالريموت أو اختيارها
 @Composable
 private fun ClDot(c: Col, picked: Boolean, onPick: () -> Unit) {
+    var foc by remember { mutableStateOf(false) }
+    val sz = if (UiPrefs.tv) 40.dp else 46.dp
     Box(
-        Modifier.size(if (UiPrefs.tv) 40.dp else 46.dp).clip(CircleShape).background(c.color)
-            .border(if (picked) 5.dp else 2.dp, if (picked) Plum else Color.LightGray, CircleShape)
-            .focusClick { onPick() }
+        Modifier.size(sz)
+            .drawBehind {
+                val bw = (if (picked || foc) 5.dp else 2.dp).toPx()
+                drawCircle(c.color)
+                drawCircle(
+                    if (foc) Color(0xFFFFC83D) else if (picked) Color(0xFF4A3B63) else Color.LightGray,
+                    radius = size.minDimension / 2 - bw / 2, style = Stroke(width = bw)
+                )
+            }
+            .onFocusChanged { foc = it.isFocused }
+            .clickable { onPick() }
     )
 }
 
