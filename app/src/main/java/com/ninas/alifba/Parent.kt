@@ -310,6 +310,31 @@ private fun ParentDashboard(prefs: SharedPreferences, stars: Int, onRecord: () -
                 }
             }
         }
+        if (Kiosk.isOwner(ctx)) {
+            var kk by remember { mutableIntStateOf(0) }
+            val locked = remember(kk) { Kiosk.isOn(ctx) }
+            SettingCard("🔒 الجهاز المخصص") {
+                Text(if (locked) "القفل مفعّل: لا يمكن تثبيت تطبيقات أو الخروج من هذا التطبيق." else "وضع الصيانة: القفل مفتوح الآن. لا تنس تفعيله بعد الانتهاء.", fontSize = 15.sp, color = Color.Gray)
+                if (locked) {
+                    Pill("🔓 وضع الصيانة (لتحديث التطبيق)", Orange) {
+                        (ctx as? Activity)?.let { Kiosk.release(it) }
+                        kk += 1
+                    }
+                } else {
+                    Pill("🔒 فعّل القفل", Green) {
+                        (ctx as? Activity)?.let {
+                            Kiosk.setup(it)
+                            Kiosk.apply(it)
+                        }
+                        kk += 1
+                    }
+                    Pill("⚠️ إلغاء الجهاز المخصص نهائيًا", Rose) {
+                        (ctx as? Activity)?.let { Kiosk.removeOwner(it) }
+                        kk += 1
+                    }
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             Pill("🔄 تَغْيِيرُ الرَّمْز", Slate) { onChangePin() }
         }
