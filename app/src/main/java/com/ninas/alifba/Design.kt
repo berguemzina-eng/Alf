@@ -70,6 +70,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -300,10 +302,11 @@ fun NightBackground() {
             drawCircle(Color.White.copy(alpha = a * 0.85f), 1.1f + (k % 3) * 0.7f, Offset(x, y))
         }
         // هلال متوهّج أعلى اليسار
-        val cc = Offset(w * 0.17f, h * 0.085f)
-        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFD36E).copy(alpha = 0.35f), Color.Transparent), center = cc, radius = w * 0.2f), w * 0.2f, cc)
-        drawCircle(Color(0xFFFFDC82), w * 0.085f, cc)
-        drawCircle(Color(0xFF1B1A47), w * 0.072f, Offset(cc.x + w * 0.032f, cc.y - w * 0.014f))
+        // الهلال صغير في وسط الأعلى، فلا يتداخل مع عدّاد النجوم
+        val cc = Offset(w * 0.5f, h * 0.03f)
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFD36E).copy(alpha = 0.35f), Color.Transparent), center = cc, radius = w * 0.12f), w * 0.12f, cc)
+        drawCircle(Color(0xFFFFDC82), w * 0.04f, cc)
+        drawCircle(Color(0xFF1B1A47), w * 0.034f, Offset(cc.x + w * 0.015f, cc.y - w * 0.007f))
     }
 }
 
@@ -400,16 +403,16 @@ fun Tile(
             .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = label }
             .softShadow(7.dp, shape, ambientColor = color.copy(alpha = 0.30f), spotColor = color.copy(alpha = 0.50f))
             .clip(shape)
-            .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.70f))))
+            .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.82f))))
     ) {
         IslamicPattern(Modifier.matchParentSize())
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent))))
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent, Color.Black.copy(alpha = 0.22f)))))
         Column(Modifier.align(Alignment.Center).padding(horizontal = 5.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Box(contentAlignment = Alignment.Center) {
                 Box(Modifier.size(chip).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)))
-                Text(emoji, fontSize = emojiSize)
+                Text(emoji, fontSize = emojiSize, color = Color.White, fontWeight = if (emoji.isNotEmpty() && emoji[0].code < 0x2000) FontWeight.Bold else FontWeight.Normal)
             }
-            Text(label, color = Color.White, fontSize = labelSize, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = labelSize * 1.2f)
+            Text(label, color = Color.White, fontSize = labelSize, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = labelSize * 1.2f, style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.40f), Offset(0f, 2f), 5f)))
         }
     }
 }
