@@ -224,6 +224,31 @@ private val CL_PICS: List<ClPic> = listOf(
         clP(listOf(50 to 36, 40 to 10, 50 to 4, 60 to 10)),
         clP(listOf(50 to 36, 30 to 40, 12 to 54, 34 to 48)), clP(listOf(50 to 36, 70 to 40, 88 to 54, 66 to 48)),
         clC(46, 40, 3.5), clC(54, 40, 3.5), clC(50, 46, 3.5)
+    )),
+    ClPic("🐪", "الجَمَل", listOf(
+        clR(0, 0, 100, 100), clC(84, 14, 8), clR(0, 80, 100, 20),
+        clR(28, 66, 5, 18), clR(38, 66, 5, 18), clR(52, 66, 5, 18), clR(62, 66, 5, 18),
+        clP(listOf(22 to 52, 18 to 62, 22 to 64, 24 to 54)),
+        clO(38, 42, 8, 9), clO(56, 42, 8, 9), clO(46, 56, 24, 13),
+        clP(listOf(64 to 50, 74 to 54, 82 to 30, 74 to 26)), clO(84, 26, 9, 5.5)
+    )),
+    ClPic("⛵", "سَفِينَةُ نُوح", listOf(
+        clR(0, 0, 100, 100), clC(14, 16, 8), clR(0, 70, 100, 30),
+        clR(49, 12, 2, 12), clP(listOf(51 to 12, 64 to 16, 51 to 20)),
+        clP(listOf(32 to 38, 68 to 38, 50 to 24)), clR(36, 38, 28, 18),
+        clC(44, 47, 3), clC(56, 47, 3),
+        clP(listOf(14 to 56, 86 to 56, 74 to 80, 26 to 80)),
+        clO(20, 82, 10, 3.5), clO(50, 86, 12, 3.5), clO(80, 82, 10, 3.5)
+    )),
+    ClPic("🦁", "الأَسَد", listOf(
+        clR(0, 0, 100, 100), clC(24, 22, 8), clC(76, 22, 8), clC(50, 50, 38), clC(50, 52, 25),
+        clO(50, 63, 15, 10), clC(40, 46, 4), clC(60, 46, 4), clP(listOf(44 to 58, 56 to 58, 50 to 65))
+    )),
+    ClPic("🐰", "الأَرْنَب", listOf(
+        clR(0, 0, 100, 100), clR(0, 84, 100, 16),
+        clO(38, 22, 7, 20), clO(62, 22, 7, 20), clO(38, 22, 3.5, 14), clO(62, 22, 3.5, 14),
+        clO(50, 74, 20, 16), clC(50, 50, 18), clC(43, 47, 2.8), clC(57, 47, 2.8), clC(50, 55, 2.5),
+        clP(listOf(70 to 66, 88 to 74, 72 to 86)), clP(listOf(88 to 74, 94 to 68, 94 to 78))
     ))
 )
 
@@ -238,7 +263,7 @@ private fun clFirstToday(prefs: SharedPreferences, id: String): Boolean {
 
 // دائرة لون تُرسم مباشرة (بلا تحجيم ولا قصّ) حتى لا تختفي، وإطارها يتغير عند التركيز بالريموت أو اختيارها
 @Composable
-private fun ClDot(c: Col, picked: Boolean, onPick: () -> Unit) {
+internal fun ClDot(c: Col, picked: Boolean, onPick: () -> Unit) {
     var foc by remember { mutableStateOf(false) }
     val sz = if (UiPrefs.tv) 40.dp else 46.dp
     Box(
@@ -257,7 +282,7 @@ private fun ClDot(c: Col, picked: Boolean, onPick: () -> Unit) {
 }
 
 @Composable
-private fun ClPalette(color: Color, sideBySide: Boolean, onPick: (Color) -> Unit) {
+internal fun ClPalette(color: Color, sideBySide: Boolean, onPick: (Color) -> Unit) {
     val groups = COLORS.chunked(5)
     if (sideBySide) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
