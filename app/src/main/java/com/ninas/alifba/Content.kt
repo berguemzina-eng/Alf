@@ -88,5 +88,10 @@ val DECKS = listOf(
     Deck("فَرْحَةُ العِيد", "🎉", EID_CARDS),
     Deck("الهِجْرَةُ وَرَأْسُ السَّنَة", "🐪", HIJRA_CARDS),
     Deck("عَاشُورَاء", "🌿", ASHURA_CARDS),
-    Deck("المَوْلِدُ النَّبَوِيّ", "🌟", MAWLID_CARDS)
+    Deck("المَوْلِدُ النَّبَوِيّ", "🌟", MAWLID_CARDS),
+    Deck("الأَضْدَاد", "↔️", ANTONYMS),
+    Deck("جِسْمِي وَصِحَّتِي", "💪", HEALTH),
+    Deck("سَلَامَتِي", "🛡️", SAFETY),
+    Deck("عَجَائِبُ خَلْقِ اللَّه", "🌍", WONDERS),
+    Deck("أَمَاكِنُ حَوْلِي", "🏙️", PLACES)
 )
