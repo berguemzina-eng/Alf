@@ -458,7 +458,7 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.Surah -> Screen.Quran
             is Screen.Memorize -> Screen.Surah(s.i)
             is Screen.SurahQuiz -> Screen.Surah(s.i)
-            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz, is Screen.MathGame, is Screen.WriteWord, is Screen.WordBuilder, is Screen.ReadPick, is Screen.MemoryMatch, is Screen.TraceWord, is Screen.TraceNum, is Screen.TraceHaraka, is Screen.MissingLetter, is Screen.Dictation, is Screen.DayGame, is Screen.FeelGame, is Screen.FiqhGame, is Screen.FamilyPlay, is Screen.RiddleGame, is Screen.Simon, is Screen.SlidePuzzle, is Screen.DeckQuiz -> Screen.Games
+            is Screen.ColorGame, is Screen.NumberGame, is Screen.LetterQuiz, is Screen.WordQuiz, is Screen.MathGame, is Screen.WriteWord, is Screen.WordBuilder, is Screen.ReadPick, is Screen.MemoryMatch, is Screen.TraceWord, is Screen.TraceNum, is Screen.TraceHaraka, is Screen.MissingLetter, is Screen.Dictation, is Screen.DayGame, is Screen.FeelGame, is Screen.FiqhGame, is Screen.FamilyPlay, is Screen.RiddleGame, is Screen.Simon, is Screen.SlidePuzzle, is Screen.DeckQuiz, is Screen.SortGame -> Screen.Games
             else -> Screen.Home
         }
     }
@@ -567,6 +567,9 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
         is Screen.MistakeReview -> "تدريب أخطائي"
         is Screen.Coloring -> "التلوين"
         is Screen.Tasbih -> "المسبحة"
+        is Screen.Thanks -> "دفتر الشكر"
+        is Screen.SortGame -> "ألوان وأشكال وأحجام"
+        is Screen.Timeline -> "الأنبياء بالترتيب"
         is Screen.Steps -> if (s.k == 0) "الوضوء خطوة بخطوة" else "الصلاة خطوة بخطوة"
         is Screen.Choices -> "ماذا أفعل؟"
         is Screen.Nasheed -> "الأناشيد"
@@ -681,6 +684,9 @@ fun App(say: (String) -> Unit, prefs: SharedPreferences) {
             is Screen.MistakeReview -> MistakeReviewScreen(say, win)
             is Screen.Coloring -> ColoringScreen(prefs, say, win)
             is Screen.Tasbih -> TasbihScreen(prefs, say, win)
+            is Screen.Thanks -> ThanksScreen(prefs, say, win)
+            is Screen.SortGame -> SortGameScreen(say, win)
+            is Screen.Timeline -> TimelineScreen(say, win)
             is Screen.Steps -> StepsScreen(s.k, say, win)
             is Screen.Choices -> ChoicesScreen(say, win)
             is Screen.Nasheed -> NasheedScreen(prefs, say, win)
