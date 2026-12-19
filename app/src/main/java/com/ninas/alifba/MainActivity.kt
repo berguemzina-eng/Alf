@@ -385,6 +385,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        Kiosk.apply(this)
         ScreenTime.check(this, prefs)
         tickHandler.removeCallbacks(ticker)
         tickHandler.postDelayed(ticker, ScreenTime.STEP * 1000L)
