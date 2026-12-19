@@ -70,7 +70,7 @@ GROUPS = [
     ("الحَرَكَات", ["Harakat.kt"]),
     ("الكَلِمَات", ["Words.kt"]),
     ("الأَلْعَاب", ["Games.kt", "Games2.kt", "FamilyPlay.kt", "MyFamily.kt", "Mistakes.kt", "Coloring.kt", "Tasbih.kt", "Steps.kt", "Choices.kt", "Puzzles.kt", "Nasheed.kt", "ColoringLetters.kt", "Writing.kt", "Exam.kt"]),
-    ("دِينِي وَالقَصَص", ["Content.kt", "ContentNames.kt", "ContentDaily.kt", "ContentFiqh.kt", "ContentOccasions.kt", "ContentQuran.kt", "Stories.kt", "Sahaba.kt", "Cards.kt"]),
+    ("دِينِي وَالقَصَص", ["Content.kt", "ContentKids.kt", "ContentNames.kt", "ContentDaily.kt", "ContentFiqh.kt", "ContentOccasions.kt", "ContentQuran.kt", "Stories.kt", "Sahaba.kt", "Cards.kt"]),
     ("القُرْآن", ["Quran.kt"]),
 ]
 
