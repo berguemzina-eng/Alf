@@ -114,7 +114,8 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
             HomeTile("📅", "الأَيَّامُ وَالفُصُول", Color(0xFF2D9CDB), Screen.Cards(10)),
             HomeTile("🗓️", "الشُّهُور", Color(0xFF9B51E0), Screen.Cards(11)),
             HomeTile("😊", "مَشَاعِرِي", Color(0xFFE67E22), Screen.Cards(12)),
-            HomeTile("🖌️", "التَّلْوِين", Color(0xFFE91E8C), Screen.Coloring)
+            HomeTile("🖌️", "التَّلْوِين", Color(0xFFE91E8C), Screen.Coloring),
+            HomeTile("🔠", "تَلْوِينُ الحُرُوفِ وَالأَرْقَام", Color(0xFF8E44AD), Screen.ColoringLetters)
         )),
         HomeSection("🎮 أَلْعَبُ وَأَتَحَدَّى", listOf(
             HomeTile("🎮", "الأَلْعَاب", Blue, Screen.Games),
@@ -137,6 +138,7 @@ fun HomeScreen(say: (String) -> Unit, prefs: SharedPreferences, stars: Int, go: 
         HomeTile("📖", "القُرْآنُ الكَرِيم", Teal, Screen.Quran),
         HomeTile("✏️", "الرَّسْم", Brown, Screen.Draw),
         HomeTile("🖌️", "التَّلْوِين", Color(0xFFE91E8C), Screen.Coloring),
+        HomeTile("🔠", "تَلْوِينُ الحُرُوفِ وَالأَرْقَام", Color(0xFF8E44AD), Screen.ColoringLetters),
         HomeTile("👨‍👩‍👧", "عَائِلَتِي", Color(0xFFE84393), Screen.MyFamily),
         HomeTile("😊", "مَشَاعِرِي", Color(0xFFE67E22), Screen.Cards(12)),
         HomeTile("🎮", "الأَلْعَاب", Blue, Screen.Games),
