@@ -73,7 +73,7 @@ fun JourneyScreen(prefs: SharedPreferences, say: (String) -> Unit, open: (Int) -
     LaunchedEffect(Unit) {
         say(if (done == 0) "هَيَّا نَبْدَأُ الرِّحْلَة" else "هَيَّا نُكْمِلُ الرِّحْلَة")
     }
-    MLazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+    MLazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp), memKey = "journey") {
         item {
             Column(
                 Modifier.fillMaxWidth().glass(24.dp).padding(16.dp),
