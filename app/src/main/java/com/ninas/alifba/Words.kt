@@ -90,7 +90,7 @@ val CAT_COLORS = listOf(Rose, Green, Orange, Blue, Teal, Brown, Plum)
 fun WordsScreen(open: (Int) -> Unit) {
     MLazyGrid(GridCells.Fixed(UiPrefs.cols(2)), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), memKey = "words") {
         itemsIndexed(WORDCATS) { i, c ->
-            Tile(c.emoji, c.title, CAT_COLORS[i % CAT_COLORS.size], Modifier.aspectRatio(1.05f)) { open(i) }
+            Tile(c.emoji, c.title, CAT_COLORS[i % CAT_COLORS.size], Modifier.aspectRatio(1.05f), chip = 92.dp, emojiSize = 54.sp, labelSize = 22.sp) { open(i) }
         }
     }
 }
