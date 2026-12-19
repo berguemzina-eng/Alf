@@ -27,7 +27,7 @@ object Mastery {
 
     fun badges(prefs: SharedPreferences): List<Badge> {
         val list = ArrayList<Badge>()
-        list.add(Badge("🔤", "وِسَامُ الحُرُوف", "أَكْمِلْ دُرُوسَ الحُرُوفِ كُلَّهَا", Journey.done(prefs) >= LETTERS.size))
+        list.add(Badge("أ", "وِسَامُ الحُرُوف", "أَكْمِلْ دُرُوسَ الحُرُوفِ كُلَّهَا", Journey.done(prefs) >= LETTERS.size))
         list.add(Badge("🐰", "وِسَامُ الكَلِمَات", "افْتَحْ كُلَّ أَقْسَامِ الكَلِمَات", seen(prefs, "wc_seen").size >= WORDCATS.size))
         for (d in TARGETS) {
             val deck = DECKS.getOrNull(d) ?: continue
